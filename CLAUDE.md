@@ -12,6 +12,7 @@ App cờ tướng cho Android và Windows, máy đánh bằng engine Pikafish. V
 - `engine/build-android.sh`: dịch Pikafish ra 2 file arm64 (thường và dotprod). Chỉ chạy được trong GitHub Actions vì cần NDK.
 - `app/android/`: vỏ Android. `Engine.java` lo tiến trình Pikafish, `MainActivity.java` lo WebView và cầu nối.
 - `.github/workflows/app.yml`: đẩy lên `main` hay nhánh `claude/**` là build APK và chạy thử trên máy ảo (`tools/thu-android.sh`). Chỉ `main` mới đưa lên release `app-latest`, và phải có khoá ký trong Secrets. Ghi chú release có dòng `Bản build: N`, app dựa vào đó để báo cập nhật, đừng xoá.
+- `tools/`: sửa trang xong thì chạy `test-luat.js` (luật) và `thu-trang.js <pikafish>` (bấm thử cả trang). Đổi `LEVELS` thì chạy `dau-muc.js` cho hai mức đánh nhau.
 - `app/desktop/`: chưa có, xem kế hoạch.
 
 ## Trang cờ nối với engine

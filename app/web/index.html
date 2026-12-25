@@ -1056,7 +1056,8 @@ function autoGrid(){
     for(let y=Math.max(d,bx[2]);y<Math.min(H-d,bx[3]);y++)for(let x=Math.max(d,bx[0]);x<Math.min(W-d,bx[1]);x++){
       const i=y*W+x, a=horiz?L[i-d*W]:L[i-d], b=horiz?L[i+d*W]:L[i+d], r=Math.min(a,b)-L[i]-10; if(r>0)p[horiz?y:x]+=Math.min(r,60);}
     const q=new Float32Array(n); for(let i=0;i<n;i++)q[i]=Math.sqrt(Math.max(p[i],p[i-1]||0,p[i+1]||0)); return q;}; // sqrt: a thick frame must not outvote the grid
-  const fit=(q,n,s)=>{let best=-1,bo=0; for(let o=0;o+s*(n-1)<q.length-1;o++){let t=0; for(let k=0;k<n;k++)t+=q[Math.round(o+k*s)]; if(t>best){best=t;bo=o;}} return [best,bo];};
+  // lines score, dark spots halfway between two lines count against: keeps small grids off pieces and lettering
+  const fit=(q,n,s)=>{let best=-1,bo=0; for(let o=0;o+s*(n-1)<q.length-1;o++){let t=0; for(let k=0;k<n;k++)t+=q[Math.round(o+k*s)]; for(let k=0;k<n-1;k++)t-=.5*q[Math.round(o+(k+.5)*s)]; if(t>best){best=t;bo=o;}} return [best,bo];};
   let bx=[0,W,0,H], res=null, lim=Math.min(W/8.2,H/9.2), lo=lim*.3, hi=lim;
   for(let it=0;it<2;it++){
     const ry=prof(true,bx), cx=prof(false,bx); let best=-1;

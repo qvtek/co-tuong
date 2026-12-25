@@ -49,7 +49,7 @@ Xong khi: APK cài được, bật chế độ máy bay vẫn đánh được.
 ## Bước 3. Phát hành bản Android
 
 - [x] `.github/workflows/app.yml` theo mẫu cờ úp: đẩy lên `main` là build APK, đưa lên release `app-latest`. Lưu cache engine theo `engine/VERSION`. Chưa có khoá ký thì chỉ build, chưa đưa lên release.
-- [ ] Khoá ký Android cố định trong Secrets. Thiếu khoá này thì mỗi lần lên bản mới phải gỡ app cũ. Hướng dẫn anh Quyên từng bước để tạo và cất khoá.
+- [x] Khoá ký Android cố định trong Secrets. Thiếu khoá này thì mỗi lần lên bản mới phải gỡ app cũ. Hướng dẫn anh Quyên từng bước để tạo và cất khoá.
 - [x] Báo cập nhật trong app như cờ úp (`checkUpdate`), hỏi release của repo này. Chỗ này là lần duy nhất app gọi mạng.
 - [x] `README.md` cho người chơi: tải ở đâu, cài sao, có gì.
 
@@ -57,8 +57,8 @@ Xong khi: anh Quyên tải APK từ trang release về cài được.
 
 ## Bước 4. Thử kỹ trên Android
 
-- [ ] Test luật trong Node: chiếu mãi, đuổi mãi, hai bên cùng chiếu, hết nước đi, 120 nước.
-- [ ] Thử hết mục "chưa thử" ở trên bằng Playwright, nối với engine Linux.
+- [x] Test luật trong Node: chiếu mãi, đuổi mãi, hai bên cùng chiếu, hết nước đi, 120 nước. Chạy `node tools/test-luat.js`.
+- [x] Thử hết mục "chưa thử" ở trên bằng Playwright, nối với engine Linux. Chạy `node tools/thu-trang.js <pikafish>`. Quét ảnh mới thử với bàn cờ của chính app, chưa thử ảnh app khác hay ảnh camera.
 - [ ] Cho các mức khó đánh với nhau, mỗi cặp 20 ván đổi bên. Mức trên phải thắng rõ mức dưới, chưa đạt thì chỉnh `LEVELS`.
 - [ ] Anh Quyên cài thử điện thoại: máy có nóng không, mức Dễ có dễ thật không.
 
