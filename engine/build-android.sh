@@ -22,7 +22,7 @@ build() { # <ARCH> <tên file ra>
   # căn trang 16 KB: Android 15 trở lên có máy dùng trang 16 KB
   make -C "$work/src" -j"$(nproc)" build ARCH="$1" COMP=ndk EXTRALDFLAGS="-Wl,-z,max-page-size=16384"
   llvm-strip -o "$out/$2" "$work/src/pikafish"
-  llvm-readelf -h "$out/$2" | grep -q AArch64
+  llvm-readelf -h "$out/$2" | grep AArch64
   local a
   for a in $(llvm-readelf -lW "$out/$2" | awk '$1=="LOAD"{print $NF}'); do
     [ $((a)) -ge 16384 ] || { echo "$2: căn trang $a, chưa đủ 16 KB"; exit 1; }
