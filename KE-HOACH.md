@@ -1,0 +1,80 @@
+# Kế hoạch: app Cờ Tướng cho Android và Windows
+
+Đích: vào trang release tải `CoTuong.apk` và `CoTuong-Windows-Setup.exe` về cài, đánh với Pikafish không cần mạng.
+
+## Đã có
+
+`app/web/index.html` đã nối với Pikafish thật (bản Linux) và chạy thử được:
+
+- [x] Đi quân, máy trả nước, đi lại, phân tích 3 nước có mũi tên, máy tự đánh hai bên.
+- [x] Sinh nước đi khớp với `go perft 1..3` của Pikafish ở 3 thế cờ.
+- [x] Bố cục máy tính 1280×800 và điện thoại 390×844.
+
+Có code nhưng chưa thử: đuổi mãi, chiếu mãi, sắp quân, dán FEN, mở lại ván cũ, quét bàn cờ từ ảnh, tự mở lại engine khi chết, độ chênh giữa 5 mức khó.
+
+## Đã chốt
+
+| Chuyện | Chọn | Vì sao |
+|---|---|---|
+| Thứ tự | Android trước, Windows sau | Anh Quyên chọn |
+| Engine | Pikafish, commit trong `engine/VERSION` | Dịch từ nguồn trong GitHub Actions |
+| Cách chạy | Tiến trình riêng, nói chuyện UCI | Dễ thay bản engine mới, engine chết thì app vẫn sống |
+| Windows | Tauri 2 như cờ úp | Nhẹ, dùng lại được workflow cũ |
+| Android | WebView + Java như cờ úp | Dùng lại được code cũ |
+| Android hỗ trợ | arm64, Android 10 trở lên | Makefile của Pikafish mặc định API 29. Điện thoại 32-bit bỏ qua |
+| Mã app | `top.qvtek.cotuong` | Cài song song với cờ úp |
+
+## Bước 1. Engine cho Android
+
+- [ ] Tải `pikafish.nnue` theo `engine/VERSION`, kiểm SHA-256, commit vào `engine/pikafish.nnue` (50.308.806 byte, dưới mức 100 MB của GitHub). Link gốc bị thay file mỗi khi có mạng mới nên không tải lúc build. Lệch SHA thì lấy commit Pikafish mới nhất với mạng mới nhất, sửa `engine/VERSION` và số commit trong phần Giới thiệu của trang.
+- [ ] Job Android: `make build ARCH=armv8 COMP=ndk` và `ARCH=armv8-dotprod`, NDK r27c trở lên. Kiểm file ra căn trang 16 KB.
+
+Xong khi: Actions ra đủ 2 file engine arm64.
+
+## Bước 2. Android (`app/android`)
+
+- [ ] Chép vỏ từ cờ úp, bỏ JNI. Cầu nối tên `CtAndroid`.
+- [ ] Đặt 2 bản engine thành `jniLibs/arm64-v8a/libpikafish.so` và `libpikafish_dot.so`, bật `useLegacyPackaging true`, chạy từ `nativeLibraryDir`. Android không cho chạy file nằm trong thư mục dữ liệu của app.
+- [ ] CPU có `asimddp` trong `/proc/cpuinfo` thì dùng bản dotprod.
+- [ ] `pikafish.nnue` để trong assets, lần đầu mở (hoặc đổi bản) thì chép ra `filesDir`. Chép ra file tạm rồi đổi tên, tránh file dở dang. Chạy engine với thư mục làm việc là `filesDir`.
+- [ ] Đọc và ghi engine ở luồng riêng, không chặn giao diện.
+- [ ] Rời app thì gửi `stop` cho đỡ hao pin, thoát hẳn thì tắt engine.
+- [ ] Giữ quyền camera cho nút Quét. Nút Back đóng menu trước rồi mới thoát.
+- [ ] Icon mới, khác cờ úp để khỏi bấm lộn.
+
+Xong khi: APK cài được, bật chế độ máy bay vẫn đánh được.
+
+## Bước 3. Phát hành bản Android
+
+- [ ] `.github/workflows/app.yml` theo mẫu cờ úp: đẩy lên `main` là build APK, đưa lên release `app-latest`. Lưu cache engine theo `engine/VERSION`.
+- [ ] Khoá ký Android cố định trong Secrets. Thiếu khoá này thì mỗi lần lên bản mới phải gỡ app cũ. Hướng dẫn anh Quyên từng bước để tạo và cất khoá.
+- [ ] Báo cập nhật trong app như cờ úp (`checkUpdate`), hỏi release của repo này. Chỗ này là lần duy nhất app gọi mạng.
+- [ ] `README.md` cho người chơi: tải ở đâu, cài sao, có gì.
+
+Xong khi: anh Quyên tải APK từ trang release về cài được.
+
+## Bước 4. Thử kỹ trên Android
+
+- [ ] Test luật trong Node: chiếu mãi, đuổi mãi, hai bên cùng chiếu, hết nước đi, 120 nước.
+- [ ] Thử hết mục "chưa thử" ở trên bằng Playwright, nối với engine Linux.
+- [ ] Cho các mức khó đánh với nhau, mỗi cặp 20 ván đổi bên. Mức trên phải thắng rõ mức dưới, chưa đạt thì chỉnh `LEVELS`.
+- [ ] Anh Quyên cài thử điện thoại: máy có nóng không, mức Dễ có dễ thật không.
+
+Xong khi: anh Quyên nói bản Android ổn. Chưa có câu đó thì đừng qua Bước 5.
+
+## Bước 5. Windows (`app/desktop`)
+
+- [ ] Job Windows: `make build ARCH=x86-64-avx2 COMP=mingw` và `ARCH=x86-64-sse41-popcnt`. Liên kết tĩnh, không cần DLL đi kèm.
+- [ ] Mỗi bản Windows chạy thử trong Actions: `uci`, `isready`, `go depth 10`, phải ra `bestmove`.
+- [ ] Chép vỏ Tauri từ cờ úp, bỏ phần C++ trong `build.rs`.
+- [ ] Đóng gói 2 file exe và `pikafish.nnue` vào cùng một thư mục resource. Chạy engine với thư mục làm việc là thư mục đó, ẩn cửa sổ đen (`CREATE_NO_WINDOW`).
+- [ ] CPU có AVX2 thì dùng bản AVX2, không thì bản SSE4.1 (`is_x86_feature_detected!`).
+- [ ] Làm `CtNative` theo bảng trong `CLAUDE.md`. Đóng app là engine phải tắt theo.
+- [ ] Nút Quét: thử `getDisplayMedia` trong WebView2 như cờ úp.
+- [ ] Thêm job Windows vào `app.yml`, đưa file Setup lên cùng release `app-latest`.
+
+Xong khi: cài được bằng file Setup, máy trả nước, đóng app không còn `pikafish` trong Task Manager.
+
+## Để sau
+
+Chấp quân, nhập biên bản có sẵn, chỉ ra nước đi dở sau ván, Pikafish cho cờ úp (repo cờ úp phải đổi luật giấy phép trước).
