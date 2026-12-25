@@ -9,6 +9,7 @@ adb shell getprop ro.product.cpu.abilist
 adb shell cmd connectivity airplane-mode enable
 adb install "$1"
 adb logcat -c
+adb shell getprop | grep -i native.bridge || true
 count() { adb logcat -d -s CoTuong:V | tr -d '\r' | grep -c "$1" || true; }
 wait_for() { # <chuỗi> <số lần> <giây>
   for _ in $(seq "$3"); do [ "$(count "$1")" -ge "$2" ] && return 0; sleep 1; done

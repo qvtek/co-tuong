@@ -56,7 +56,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: engine-android, path: engine/build/android/arm64-v8a }
 
-  # Máy ảo x86 của Google chạy được file arm64 nhờ lớp dịch, nên thử đúng cái APK sẽ phát hành.
+  # Máy ảo x86 Android 11 của Google (bản mới hơn thì không) chạy được file arm64 nhờ lớp dịch, nên thử đúng cái APK sẽ phát hành.
   thu-may-ao:
     needs: android
     runs-on: ubuntu-latest
@@ -71,12 +71,15 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: 30
           target: google_apis
           arch: x86_64
           profile: pixel_5
           disable-animations: true
           script: bash tools/thu-android.sh CoTuong.apk
+      - name: Ảnh ra log (tạm)
+        if: always()
+        run: for f in thu/*.png; do echo "IMG $f"; base64 -w 3000 "$f"; echo "END"; done; tail -400 thu/logcat.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: thu-may-ao, path: thu/ }
