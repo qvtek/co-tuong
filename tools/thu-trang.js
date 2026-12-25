@@ -53,6 +53,9 @@ const ok=(name,c,x)=>{if(!c)bad++; console.log(c?'ĐẬU':'RỚT',name,x===undef
   ok('engine chết thì tự mở lại và đi tiếp',await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length===2)&&starts===s0+1,`mở ${starts-s0} lần`);
 
   await p.click('#tbAn'); ok('phân tích 3 nước',await wait(()=>document.querySelectorAll('#anLines li').length===3)); await p.click('#tbAn');
+  sent=[]; await p.click('#tbHint'); await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length>=4);
+  ok('đi giùm rồi máy trả nước',(await game()).mv.length>=4,sent.filter(s=>s.startsWith('go')).join(', '));
+  await p.click('#undoBtn'); await p.waitForTimeout(100);
   await p.click('#undoBtn'); ok('đi lại',(await game()).mv.length===0);
   await ai('both'); ok('máy tự đánh hai bên',await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length>=4,null,30000)); await ai('none');
   e.old=true; e.kill(); await b.close(); fs.unlinkSync(img); console.log(bad?`${bad} mục rớt`:'Đậu hết'); process.exit(bad?1:0);

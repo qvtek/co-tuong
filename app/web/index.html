@@ -622,7 +622,7 @@ function loadGame(){
 const NATIVE=window.CtNative||null;
 const LEVELS={ // go: UCI limits; pv: how many moves to compare; noise: how far (centipawns) a move may be from the best
   1:{go:'depth 1',pv:12,noise:220},2:{go:'depth 3',pv:8,noise:90},3:{go:'depth 7',pv:5,noise:30},
-  4:{time:1500},5:{time:5000}};
+  4:{time:1500,pv:4,noise:30},5:{time:5000}};
 const OPEN_PLY=8, OPEN_CP=10; // first moves: pick at random among moves almost as good as the best
 const ENG={ok:false,cur:null,next:null,fails:0,name:'',err:''};
 const nThreads=()=>{const c=Math.max(1,NATIVE?+NATIVE.threads()||1:1); return cfg.threads?Math.min(cfg.threads,c):Math.max(1,NATIVE&&NATIVE.app==='android'?Math.ceil(c/2):c-1);};
@@ -674,7 +674,8 @@ function maybeAI(force){
   if(!force&&!aiPlays(G.turn))return;
   if(ENG.err){render(); return;}
   thinking=true;
-  const L={...LEVELS[force?Math.max(4,cfg.level):cfg.level]}, S=G, ply=G.log.length, t0=Date.now(), open=ply<OPEN_PLY;
+  // "Đi giùm" always plays the best move, whatever the level
+  const L=force?{time:LEVELS[cfg.level].time||1500}:{...LEVELS[cfg.level]}, S=G, ply=G.log.length, t0=Date.now(), open=ply<OPEN_PLY;
   if(cfg.time!=='auto'&&L.time)L.time=+cfg.time*1000;
   const want=cfg.ai==='both'&&!force?600:450, all=legal(G.B,G.turn);
   // the board is redrawn first (thinking is set, so analysis steps aside), then the search starts
