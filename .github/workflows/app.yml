@@ -77,9 +77,6 @@ jobs:
           profile: pixel_5
           disable-animations: true
           script: bash tools/thu-android.sh CoTuong.apk
-      - name: Ảnh ra log (tạm)
-        if: always()
-        run: for f in thu/*.png; do echo "IMG $f"; base64 -w 3000 "$f"; echo "END"; done; tail -400 thu/logcat.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: thu-may-ao, path: thu/ }
