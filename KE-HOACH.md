@@ -60,7 +60,7 @@ Xong khi: anh Quyên tải APK từ trang release về cài được.
 - [x] Test luật trong Node: chiếu mãi, đuổi mãi, hai bên cùng chiếu, hết nước đi, 120 nước. Chạy `node tools/test-luat.js`.
 - [x] Thử hết mục "chưa thử" ở trên bằng Playwright, nối với engine Linux. Chạy `node tools/thu-trang.js <pikafish>`. Quét ảnh mới thử với bàn cờ của chính app, chưa thử ảnh app khác hay ảnh camera.
 - [ ] Cho các mức khó đánh với nhau, mỗi cặp 20 ván đổi bên. Mức trên phải thắng rõ mức dưới, chưa đạt thì chỉnh `LEVELS`.
-- [ ] Anh Quyên cài thử điện thoại: máy có nóng không, mức Dễ có dễ thật không.
+- [x] Anh Quyên cài thử điện thoại: cài được, chạy ổn (25/12/2026). Chưa nói riêng về độ nóng và mức Dễ.
 
 Xong khi: anh Quyên nói bản Android ổn. Chưa có câu đó thì đừng qua Bước 5.
 
