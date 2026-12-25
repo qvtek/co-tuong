@@ -59,7 +59,7 @@ Xong khi: anh Quyên tải APK từ trang release về cài được.
 
 - [x] Test luật trong Node: chiếu mãi, đuổi mãi, hai bên cùng chiếu, hết nước đi, 120 nước. Chạy `node tools/test-luat.js`.
 - [x] Thử hết mục "chưa thử" ở trên bằng Playwright, nối với engine Linux. Chạy `node tools/thu-trang.js <pikafish>`. Quét ảnh mới thử với bàn cờ của chính app, chưa thử ảnh app khác hay ảnh camera.
-- [ ] Cho các mức khó đánh với nhau, mỗi cặp 20 ván đổi bên. Mức trên phải thắng rõ mức dưới, chưa đạt thì chỉnh `LEVELS`.
+- [x] Cho các mức khó đánh với nhau, mỗi cặp 20 ván đổi bên (`tools/dau-muc.js`). Vừa thắng Dễ 19, thua 1. Khó thắng Vừa cả 20. Cao thủ thắng Khó 18, hoà 2. Đại sư thắng Cao thủ 14, hoà 6. Cao thủ đã chỉnh yếu đi (`noise: 30`) vì trước đó Đại sư gần như toàn hoà với nó.
 - [x] Anh Quyên cài thử điện thoại: cài được, chạy ổn (25/12/2026). Chưa nói riêng về độ nóng và mức Dễ.
 
 Xong khi: anh Quyên nói bản Android ổn. Chưa có câu đó thì đừng qua Bước 5.
