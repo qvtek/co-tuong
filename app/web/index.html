@@ -390,7 +390,7 @@ body.desk{overflow:hidden}
 
 <script>
 // Android: the Java bridge (addJavascriptInterface "CtAndroid") only has methods, so wrap it in the same shape as Windows.
-if(window.CtAndroid){const A=window.CtAndroid; window.CtNative={app:'android',start:()=>A.start(),send:s=>A.send(s),threads:()=>A.threads(),speak:(vi,zh)=>A.speak(vi,zh)};}
+if(window.CtAndroid){const A=window.CtAndroid; window.CtNative={app:'android',start:()=>A.start(),send:s=>A.send(s),threads:()=>A.threads(),speak:(vi,zh)=>A.speak(vi,zh),build:()=>A.build(),open:u=>A.open(u)};}
 (()=>{
 const NS='http://www.w3.org/2000/svg', S=60, M=40;
 const VAL={r:90,c:45,h:40,a:20,e:22,p:10,k:0};
@@ -1334,6 +1334,21 @@ function engRestart(){
 function engInfo(){
   const L=LEVELS[cfg.level]; $('timeSel').disabled=!L.time;
   $('engInfo').textContent=NATIVE?`Engine Pikafish chạy thẳng trên máy này, ${nThreads()} luồng, không cần mạng. ${L.time?'':'Mức Dễ, Vừa, Khó đi nhanh, không cần chỉnh thời gian.'}`:ENG.err;
+  if(NATIVE&&NATIVE.build)Promise.resolve(NATIVE.build()).then(n=>{if(+n)$('engInfo').textContent+=` App bản ${+n}.`;}).catch(()=>{});
+}
+// App: at start, ask GitHub for the newest build on this repo's app-latest release and offer it. The only network call.
+const REL='https://github.com/qvtek/co-tuong/releases/download/app-latest/';
+async function checkUpdate(){
+  try{
+    const mine=+(await NATIVE.build())||0; if(!mine)return;
+    const ctl=new AbortController(); setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch('https://api.github.com/repos/qvtek/co-tuong/releases/tags/app-latest',{signal:ctl.signal,cache:'no-store'}); if(!r.ok)return;
+    const j=await r.json(), mm=/Bản build:\s*(\d+)/.exec(j.body||''), latest=mm?+mm[1]:0, file=NATIVE.app==='android'?'CoTuong.apk':'CoTuong-Windows-Setup.exe';
+    if(latest<=mine||!(j.assets||[]).some(x=>x.name===file)||!$('modal').hidden)return;
+    openModal({title:'Có bản cập nhật mới',noText:true,ok:'Tải bản mới',cancel:'Để sau',
+      sub:`Bạn đang dùng bản ${mine}, đã có bản ${latest}. Bấm Tải bản mới để tải về rồi ${NATIVE.app==='android'?'mở file để cài đè lên app cũ':'chạy file cài đặt'}, ván cờ và cài đặt vẫn giữ nguyên.`,
+      onOk:()=>{try{NATIVE.open(REL+file);}catch(_){} return null;}});
+  }catch(_){}
 }
 {const n=Math.max(1,NATIVE?+NATIVE.threads()||1:1), o=['<option value="0">Tự động</option>']; for(const k of new Set([1,2,4,6,8,12,16,n]))if(k<=n)o.push(`<option value="${k}">${k} luồng</option>`); $('thSel').innerHTML=o.join('');}
 $('aboutBtn').onclick=()=>{closeDrawer(); openModal({title:'Cờ Tướng',readOnly:true,ok:'Xong',sub:'App miễn phí, không quảng cáo, chạy không cần mạng.',text:
@@ -1347,6 +1362,7 @@ Font: Noto Serif CJK, Be Vietnam Pro (SIL OFL).`});};
 /* ---------- boot ---------- */
 loadCfg(); setTab('log'); syncControls(); drawGrid(); engStart(); engInfo();
 if(loadGame()){render(true); maybeAI();} else newGame();
+if(NATIVE&&NATIVE.build)setTimeout(checkUpdate,1500);
 })();
 </script>
 

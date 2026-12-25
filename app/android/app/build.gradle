@@ -1,0 +1,64 @@
+plugins { id 'com.android.application' }
+
+// Trang cờ và mạng nơ-ron dùng chung với bản Windows, lúc build mới chép vào.
+def webDir = layout.buildDirectory.dir('generated/web')
+tasks.register('copyWeb', Copy) {
+    from rootProject.file('../web/index.html')
+    from rootProject.file('../../engine/pikafish.nnue')
+    into webDir
+}
+preBuild.dependsOn 'copyWeb'
+
+// Engine do engine/build-android.sh dịch ra.
+def engineDir = rootProject.file('../../engine/build/android')
+tasks.register('checkEngine') {
+    doLast {
+        ['libpikafish.so', 'libpikafish_dot.so'].each {
+            if (!new File(engineDir, "arm64-v8a/$it").exists()) throw new GradleException("Thiếu $it, chạy engine/build-android.sh engine/build/android/arm64-v8a trước")
+        }
+    }
+}
+preBuild.dependsOn 'checkEngine'
+
+// Tên bản của mạng nơ-ron: đổi mạng thì app chép lại.
+def nnueSha = rootProject.file('../../engine/VERSION').readLines().find { it.startsWith('NNUE_SHA256=') }.split('=')[1].trim()
+def ks = rootProject.file('release.keystore')
+
+android {
+    namespace 'top.qvtek.cotuong'
+    compileSdk 34
+    buildFeatures { buildConfig true }
+
+    defaultConfig {
+        applicationId 'top.qvtek.cotuong'
+        minSdk 29
+        targetSdk 34
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionName '1.0.' + (System.getenv('VERSION_CODE') ?: '0')
+        ndk { abiFilters 'arm64-v8a' }
+        buildConfigField 'String', 'NNUE_SHA256', "\"$nnueSha\""
+    }
+    signingConfigs {
+        release {
+            if (ks.exists()) {
+                storeFile ks
+                storePassword System.getenv('CT_KS_PASS')
+                keyAlias 'cotuong'
+                keyPassword System.getenv('CT_KS_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    sourceSets { main { assets.srcDirs += webDir; jniLibs.srcDirs += engineDir } }
+    // file engine phải nằm thật trên đĩa mới chạy được, không để trong APK
+    packaging { jniLibs { useLegacyPackaging true; keepDebugSymbols += '**/*.so' } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

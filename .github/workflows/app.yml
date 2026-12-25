@@ -1,0 +1,101 @@
+# Dịch Pikafish, đóng gói APK, chạy thử trên máy ảo rồi đưa lên release "app-latest".
+name: App
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['engine/**', 'app/**', 'tools/thu-android.sh', '.github/workflows/app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.key.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Engine cache
+        id: engine
+        uses: actions/cache@v4
+        with:
+          path: engine/build/android/arm64-v8a
+          key: engine-android-${{ hashFiles('engine/VERSION', 'engine/build-android.sh') }}
+      - name: Build Pikafish (arm64)
+        if: steps.engine.outputs.cache-hit != 'true'
+        run: engine/build-android.sh engine/build/android/arm64-v8a
+      - run: ls -l engine/build/android/arm64-v8a && sha256sum engine/pikafish.nnue && grep SHA256 engine/VERSION
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Signing key
+        id: key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > app/android/release.keystore; echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Chưa có secret ANDROID_KEYSTORE_B64: APK ký bằng khoá tạm, chỉ để thử, không đưa lên release."
+          fi
+      - name: Build APK
+        env:
+          CT_KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle -p app/android assembleRelease --no-daemon
+      - run: cp app/android/app/build/outputs/apk/release/app-release.apk CoTuong.apk && ls -l CoTuong.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: CoTuong.apk }
+      - uses: actions/upload-artifact@v4
+        with: { name: engine-android, path: engine/build/android/arm64-v8a }
+
+  # Máy ảo x86 của Google chạy được file arm64 nhờ lớp dịch, nên thử đúng cái APK sẽ phát hành.
+  thu-may-ao:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { name: android }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: bash tools/thu-android.sh CoTuong.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: thu-may-ao, path: thu/ }
+
+  release:
+    needs: [android, thu-may-ao]
+    if: github.ref == 'refs/heads/main' && needs.android.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: android }
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete app-latest -y --cleanup-tag || true
+          gh release create app-latest CoTuong.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Cờ Tướng: app (bản mới nhất)" \
+            --notes "Bản build: ${{ github.run_number }}. Android 10 trở lên, máy 64-bit: tải CoTuong.apk về điện thoại rồi mở để cài. Đánh với Pikafish ngay trên máy, không cần mạng. Mã nguồn: commit $GITHUB_SHA."

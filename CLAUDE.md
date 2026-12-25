@@ -9,7 +9,10 @@ App cờ tướng cho Android và Windows, máy đánh bằng engine Pikafish. V
 
 - `app/web/index.html`: toàn bộ giao diện, luật, âm thanh. Một file, font nhúng sẵn, không gọi mạng. Cả hai app dùng chung file này.
 - `engine/VERSION`: commit Pikafish và SHA-256 của mạng nơ-ron. Đổi một cái thì phải thử lại cái kia, engine không nhận mạng khác kiến trúc.
-- `app/android/`, `app/desktop/`, `.github/workflows/app.yml`: chưa có, xem kế hoạch.
+- `engine/build-android.sh`: dịch Pikafish ra 2 file arm64 (thường và dotprod). Chỉ chạy được trong GitHub Actions vì cần NDK.
+- `app/android/`: vỏ Android. `Engine.java` lo tiến trình Pikafish, `MainActivity.java` lo WebView và cầu nối.
+- `.github/workflows/app.yml`: đẩy lên `main` hay nhánh `claude/**` là build APK và chạy thử trên máy ảo (`tools/thu-android.sh`). Chỉ `main` mới đưa lên release `app-latest`, và phải có khoá ký trong Secrets. Ghi chú release có dòng `Bản build: N`, app dựa vào đó để báo cập nhật, đừng xoá.
+- `app/desktop/`: chưa có, xem kế hoạch.
 
 ## Trang cờ nối với engine
 
@@ -22,6 +25,8 @@ Pikafish chạy thành tiến trình riêng, trang nói chuyện bằng UCI qua 
 | `send(dòng)` | ghi một dòng vào stdin. Được gọi ngay sau `start()`, phải giữ đúng thứ tự |
 | `threads()` | số nhân CPU, trả về ngay (không phải Promise) |
 | `speak(vi, zh)` | chỉ Android, đọc "Chiếu tướng!" |
+| `build()` | số bản đang cài (`github.run_number`), để báo cập nhật |
+| `open(url)` | mở link tải bản mới bằng trình duyệt, chỉ nhận link release của repo này |
 
 - Dòng engine trả về: gọi `window.__uci([dòng, ...])`. Gom khoảng 60 ms một lần, riêng `readyok` và `bestmove` gửi liền.
 - Engine tự tắt: gọi `window.__uciExit()`. Tắt do `start()` hay do đóng app thì đừng gọi.

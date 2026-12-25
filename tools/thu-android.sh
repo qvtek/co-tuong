@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Cài APK lên máy ảo, bật chế độ máy bay, đi một nước rồi coi engine có trả nước không.
+# Ảnh chụp và log nằm trong thu/.
+set -euo pipefail
+P=top.qvtek.cotuong
+mkdir -p thu
+trap 'adb logcat -d > thu/logcat.txt 2>/dev/null || true; adb exec-out screencap -p > thu/cuoi.png 2>/dev/null || true' EXIT
+adb shell getprop ro.product.cpu.abilist
+adb shell cmd connectivity airplane-mode enable
+adb install "$1"
+adb logcat -c
+count() { adb logcat -d -s CoTuong:V | tr -d '\r' | grep -c "$1" || true; }
+wait_for() { # <chuỗi> <số lần> <giây>
+  for _ in $(seq "$3"); do [ "$(count "$1")" -ge "$2" ] && return 0; sleep 1; done
+  echo "Đợi '$1' lần thứ $2 quá $3 giây"; adb logcat -d -s CoTuong:V AndroidRuntime:E chromium:I; return 1
+}
+adb shell am start -W -n $P/.MainActivity
+wait_for readyok 1 90
+sleep 3; adb exec-out screencap -p > thu/1-mo-app.png
+# Tốt giữa của Đỏ nằm giữa màn hình, cách mép trên của trang 480 dp, ô trước mặt nó 440 dp (máy rộng 393 dp).
+# Chiều cao thanh trạng thái mỗi máy mỗi khác nên thử vài mức.
+size=$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${size%x*}
+dpi=$(adb shell wm density | tr -d '\r' | grep -oE '[0-9]+' | tail -1)
+echo "màn hình $size, $dpi dpi"
+for bar in 24 48 0 36; do
+  adb shell input tap $((W/2)) $(((480+bar)*dpi/160)); sleep 1
+  adb exec-out screencap -p > thu/2-chon.png
+  adb shell input tap $((W/2)) $(((440+bar)*dpi/160)); sleep 6
+  [ "$(count bestmove)" -ge 1 ] && break
+done
+wait_for bestmove 1 30
+sleep 3; adb exec-out screencap -p > thu/3-may-tra-nuoc.png
+# rời app rồi quay lại: engine vẫn sống
+adb shell input keyevent KEYCODE_HOME; sleep 3
+adb shell ps -A | grep pikafish
+adb shell am start -W -n $P/.MainActivity; sleep 2
+[ "$(count 'engine started')" = 1 ]
+# thoát hẳn: engine phải tắt theo
+adb shell am force-stop $P; sleep 2
+if adb shell ps -A | grep pikafish; then echo "engine còn sót"; exit 1; fi
+adb logcat -d -s CoTuong:V
+echo "Ổn"

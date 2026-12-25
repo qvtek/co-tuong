@@ -1,0 +1,147 @@
+package top.qvtek.cotuong;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+
+import java.util.Locale;
+
+// The game page in a WebView. The page finds window.CtAndroid and talks UCI to Pikafish through it (see Engine);
+// the engine's lines come back through window.__uci([...]), window.__uciExit() when it ends by itself.
+public class MainActivity extends Activity {
+    private static final int REQ_FILE = 1, REQ_CAMERA = 2;
+    private WebView web;
+    private Engine engine;
+    private ValueCallback<Uri[]> fileCallback;
+    private PermissionRequest pendingPermission;
+    // "Chiếu tướng!" read by the phone's text-to-speech: Vietnamese if installed, else Chinese, else nothing
+    private TextToSpeech tts;
+    private volatile int ttsLang = 0; // 0 none, 1 Vietnamese, 2 Chinese
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        web = new WebView(this);
+        WebSettings ws = web.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setAllowFileAccess(true);
+        ws.setMediaPlaybackRequiresUserGesture(false);
+        engine = new Engine(this, new Engine.Listener() {
+            @Override public void lines(String a) { js("window.__uci&&window.__uci(" + a + ")"); }
+            @Override public void exit() { js("window.__uciExit&&window.__uciExit()"); }
+        });
+        web.addJavascriptInterface(new Bridge(), "CtAndroid");
+        web.setWebChromeClient(new WebChromeClient() {
+            // camera for the scan button
+            @Override public void onPermissionRequest(PermissionRequest req) {
+                runOnUiThread(() -> {
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) req.grant(req.getResources());
+                    else { pendingPermission = req; requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA); }
+                });
+            }
+            // picking a photo for the scan
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = cb;
+                try { startActivityForResult(params.createIntent(), REQ_FILE); }
+                catch (Exception e) { fileCallback = null; return false; }
+                return true;
+            }
+        });
+        setContentView(web);
+        tts = new TextToSpeech(this, status -> {
+            if (status != TextToSpeech.SUCCESS) return;
+            if (tts.setLanguage(new Locale("vi", "VN")) >= TextToSpeech.LANG_AVAILABLE) ttsLang = 1;
+            else if (tts.setLanguage(Locale.SIMPLIFIED_CHINESE) >= TextToSpeech.LANG_AVAILABLE) ttsLang = 2;
+            tts.setSpeechRate(1.05f);
+            tts.setPitch(0.9f);
+        });
+        web.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void js(String code) {
+        runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript(code, null); });
+    }
+
+    // Out of sight: stop the page's timers and the search, so the phone does not run hot in a pocket.
+    @Override protected void onStop() {
+        super.onStop();
+        web.onPause();
+        web.pauseTimers();
+        engine.pause();
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        engine.resume();
+        web.resumeTimers();
+        web.onResume();
+    }
+
+    private class Bridge {
+        @JavascriptInterface public void start() { engine.start(); }
+        @JavascriptInterface public void send(String line) { if (line != null) engine.send(line); }
+        @JavascriptInterface public int threads() { return Runtime.getRuntime().availableProcessors(); }
+        // build number (GitHub Actions run number), compared with the latest release to offer an update
+        @SuppressWarnings("deprecation")
+        @JavascriptInterface public int build() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
+        }
+        // open the download of a new version in the browser; only this repo's release files
+        @JavascriptInterface public void open(String url) {
+            if (url == null || !url.startsWith("https://github.com/qvtek/co-tuong/releases/")) return;
+            runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {} });
+        }
+        @JavascriptInterface public void speak(String vi, String zh) {
+            int l = ttsLang;
+            if (l == 0 || tts == null) return;
+            tts.speak(l == 1 ? vi : zh, TextToSpeech.QUEUE_FLUSH, null, "ct");
+        }
+    }
+
+    @Override protected void onDestroy() {
+        engine.close();
+        if (tts != null) tts.shutdown();
+        web.destroy();
+        super.onDestroy();
+    }
+
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code == REQ_FILE && fileCallback != null) {
+            fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            fileCallback = null;
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code == REQ_CAMERA && pendingPermission != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingPermission.grant(pendingPermission.getResources());
+            else pendingPermission.deny();
+            pendingPermission = null;
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override public void onBackPressed() {
+        // close an open menu or dialog first (Escape), then the setup board, otherwise leave the app
+        web.evaluateJavascript("(function(){if(document.querySelector('#modal:not([hidden]),#drawer:not([hidden]),#scan:not([hidden]),#snap:not([hidden])'))"
+            + "{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return 1}"
+            + "if(document.querySelector('#setupBar:not([hidden])')){document.getElementById('suCancel').click();return 1}return 0})()", v -> {
+            if (!"1".equals(v)) MainActivity.super.onBackPressed();
+        });
+    }
+}
