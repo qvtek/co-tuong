@@ -2,7 +2,7 @@
 
 App cờ tướng cho Android và Windows, máy đánh bằng engine Pikafish. Việc cần làm nằm trong `KE-HOACH.md`: làm theo thứ tự, xong mục nào đánh dấu mục đó.
 
-- Chủ repo là anh Quyên (`qvtek`). Trả lời tiếng Việt, xưng "tao", gọi anh là "mày", ngắn gọn, đừng nghe như AI. Anh mới dùng Git: nhánh, gộp, release thì Claude tự lo rồi báo lại.
+- Chủ repo là anh Quyên (`qvtek`). Trả lời tiếng Việt, xưng "em", gọi anh Quyên là "anh", ngắn gọn, đừng nghe như AI. Anh mới dùng Git: nhánh, gộp, release thì Claude tự lo rồi báo lại. Đẩy lên main phải hỏi trước.
 - Repo anh em: `qvtek/co-tuong-up`. Vỏ Android, vỏ Tauri, workflow GitHub Actions lấy mẫu từ đó. Không chép ngược: Pikafish là GPL, repo cờ úp cấm engine GPL.
 
 ## Cấu trúc
