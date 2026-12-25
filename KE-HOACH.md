@@ -26,30 +26,32 @@ Có code nhưng chưa thử: đuổi mãi, chiếu mãi, sắp quân, dán FEN, 
 
 ## Bước 1. Engine cho Android
 
-- [ ] Tải `pikafish.nnue` theo `engine/VERSION`, kiểm SHA-256, commit vào `engine/pikafish.nnue` (50.308.806 byte, dưới mức 100 MB của GitHub). Link gốc bị thay file mỗi khi có mạng mới nên không tải lúc build. Lệch SHA thì lấy commit Pikafish mới nhất với mạng mới nhất, sửa `engine/VERSION` và số commit trong phần Giới thiệu của trang.
-- [ ] Job Android: `make build ARCH=armv8 COMP=ndk` và `ARCH=armv8-dotprod`, NDK r27c trở lên. Kiểm file ra căn trang 16 KB.
+- [x] Tải `pikafish.nnue` theo `engine/VERSION`, kiểm SHA-256, commit vào `engine/pikafish.nnue` (50.308.806 byte, dưới mức 100 MB của GitHub). Link gốc bị thay file mỗi khi có mạng mới nên không tải lúc build. Lệch SHA thì lấy commit Pikafish mới nhất với mạng mới nhất, sửa `engine/VERSION` và số commit trong phần Giới thiệu của trang.
+- [x] Job Android: `make build ARCH=armv8 COMP=ndk` và `ARCH=armv8-dotprod`, NDK r27c trở lên. Kiểm file ra căn trang 16 KB.
 
 Xong khi: Actions ra đủ 2 file engine arm64.
 
 ## Bước 2. Android (`app/android`)
 
-- [ ] Chép vỏ từ cờ úp, bỏ JNI. Cầu nối tên `CtAndroid`.
-- [ ] Đặt 2 bản engine thành `jniLibs/arm64-v8a/libpikafish.so` và `libpikafish_dot.so`, bật `useLegacyPackaging true`, chạy từ `nativeLibraryDir`. Android không cho chạy file nằm trong thư mục dữ liệu của app.
-- [ ] CPU có `asimddp` trong `/proc/cpuinfo` thì dùng bản dotprod.
-- [ ] `pikafish.nnue` để trong assets, lần đầu mở (hoặc đổi bản) thì chép ra `filesDir`. Chép ra file tạm rồi đổi tên, tránh file dở dang. Chạy engine với thư mục làm việc là `filesDir`.
-- [ ] Đọc và ghi engine ở luồng riêng, không chặn giao diện.
-- [ ] Rời app thì gửi `stop` cho đỡ hao pin, thoát hẳn thì tắt engine.
-- [ ] Giữ quyền camera cho nút Quét. Nút Back đóng menu trước rồi mới thoát.
-- [ ] Icon mới, khác cờ úp để khỏi bấm lộn.
+- [x] Chép vỏ từ cờ úp, bỏ JNI. Cầu nối tên `CtAndroid`.
+- [x] Đặt 2 bản engine thành `jniLibs/arm64-v8a/libpikafish.so` và `libpikafish_dot.so`, bật `useLegacyPackaging true`, chạy từ `nativeLibraryDir`. Android không cho chạy file nằm trong thư mục dữ liệu của app.
+- [x] CPU có `asimddp` trong `/proc/cpuinfo` thì dùng bản dotprod.
+- [x] `pikafish.nnue` để trong assets, lần đầu mở (hoặc đổi bản) thì chép ra `filesDir`. Chép ra file tạm rồi đổi tên, tránh file dở dang. Chạy engine với thư mục làm việc là `filesDir`.
+- [x] Đọc và ghi engine ở luồng riêng, không chặn giao diện.
+- [x] Rời app thì gửi `stop` cho đỡ hao pin, thoát hẳn thì tắt engine.
+- [x] Giữ quyền camera cho nút Quét. Nút Back đóng menu trước rồi mới thoát.
+- [x] Icon mới, khác cờ úp để khỏi bấm lộn.
 
 Xong khi: APK cài được, bật chế độ máy bay vẫn đánh được.
 
+Đã thử trên máy ảo Android 11 (`tools/thu-android.sh`): cài được, máy bay bật vẫn trả nước, rời app quay lại được, thoát thì engine tắt. Chưa thử trên điện thoại thật: bản dotprod, quyền camera, giọng đọc.
+
 ## Bước 3. Phát hành bản Android
 
-- [ ] `.github/workflows/app.yml` theo mẫu cờ úp: đẩy lên `main` là build APK, đưa lên release `app-latest`. Lưu cache engine theo `engine/VERSION`.
+- [x] `.github/workflows/app.yml` theo mẫu cờ úp: đẩy lên `main` là build APK, đưa lên release `app-latest`. Lưu cache engine theo `engine/VERSION`. Chưa có khoá ký thì chỉ build, chưa đưa lên release.
 - [ ] Khoá ký Android cố định trong Secrets. Thiếu khoá này thì mỗi lần lên bản mới phải gỡ app cũ. Hướng dẫn anh Quyên từng bước để tạo và cất khoá.
-- [ ] Báo cập nhật trong app như cờ úp (`checkUpdate`), hỏi release của repo này. Chỗ này là lần duy nhất app gọi mạng.
-- [ ] `README.md` cho người chơi: tải ở đâu, cài sao, có gì.
+- [x] Báo cập nhật trong app như cờ úp (`checkUpdate`), hỏi release của repo này. Chỗ này là lần duy nhất app gọi mạng.
+- [x] `README.md` cho người chơi: tải ở đâu, cài sao, có gì.
 
 Xong khi: anh Quyên tải APK từ trang release về cài được.
 

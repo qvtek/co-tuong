@@ -70,7 +70,7 @@ body{color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5}
 .toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);width:max-content;max-width:90%;text-align:center;pointer-events:none}
 .overBtns{display:flex;gap:8px;flex-wrap:wrap}.overBtns button{flex:1 1 auto}
 @media (prefers-reduced-motion:reduce){.prow.active .pdot{animation:none}}
-.picker{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 45%,transparent);border-radius:10px;z-index:5}
+.picker{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 45%,transparent);border-radius:10px;z-index:5}
 .pickCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:12px;max-width:min(92%,380px)}
 .pickCard h3{margin:0;font-size:16px}
 .pickCard p{margin:0;color:var(--muted);font-size:13px}
@@ -131,8 +131,8 @@ table.log{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeri
 button:has(>svg){display:inline-flex;align-items:center;justify-content:center;gap:6px}
 svg[viewBox="0 0 24 24"]{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .toolbar{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-bottom:8px}
-.snap{position:fixed;inset:0;z-index:60;background:#000;display:grid;place-items:center;overflow:hidden;touch-action:none}
-.snap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.snap{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#000;display:grid;place-items:center;overflow:hidden;touch-action:none}
+.snap video{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
 .snap.region video,.snap.cam #snapCv,.snap.region .snapGuide,.snap.cam #snapAll,.snap.region #snapShoot{display:none}
 #snapCv{display:block;cursor:crosshair}
 .snapGuide{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(88vw,calc(72vh*.9));aspect-ratio:9/10;border:3px solid #ffd54a;border-radius:10px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);pointer-events:none}
@@ -203,8 +203,8 @@ svg.lap{stroke:none} .lapBody{fill:#3a3f3c} .lapScr.b{fill:#0d0f0e} .lapScr.r{fi
 label.inline{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600}
 
 /* drawer + modal */
-.drawer{position:fixed;inset:0;z-index:50}
-.drawerBg{position:absolute;inset:0;background:rgba(0,0,0,.38)}
+.drawer{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50}
+.drawerBg{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.38)}
 .drawerCard{position:absolute;top:0;bottom:0;left:0;width:min(380px,90vw);background:var(--bg);padding:max(18px,env(safe-area-inset-top,0px)) 16px 18px;overflow:auto;display:flex;flex-direction:column;gap:18px;box-shadow:6px 0 30px rgba(0,0,0,.3)}
 .menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .menuGrid button{display:flex;align-items:center;gap:10px;padding:12px 10px;text-align:left}
