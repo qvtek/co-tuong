@@ -41,7 +41,7 @@ adb shell am start -W -n $P/.MainActivity; sleep 2
 # bấm Back khi đang mở menu chỉ đóng menu, bấm nữa mới thoát; thoát hẳn thì engine phải tắt theo
 adb shell input tap $((30*dpi/160)) $(((82+bar)*dpi/160)); sleep 2; adb exec-out screencap -p > thu/4-menu.png
 adb shell input keyevent KEYCODE_BACK; sleep 2; adb exec-out screencap -p > thu/5-dong-menu.png
-adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity' | grep $P
+adb shell dumpsys activity activities | grep mResumedActivity | grep $P
 engine_ps
 adb shell input keyevent KEYCODE_BACK; sleep 4
 if engine_ps; then echo "engine còn sót"; exit 1; fi
