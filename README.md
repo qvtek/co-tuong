@@ -25,7 +25,7 @@ Cần Android 10 trở lên, máy 64-bit (arm64). Có bản mới thì lúc mở
 ## Luật
 
 - Hết nước đi là thua, kể cả khi không bị chiếu
-- Lặp thế cờ 3 lần: bên chiếu mãi thua. Không ai chiếu mãi thì bên đuổi mãi một quân thua. Còn lại hoà
+- Lặp thế cờ 3 lần: bên chiếu mãi thua. Không ai chiếu mãi thì bên đuổi mãi một quân thua. Còn lại hoà, kể cả đuổi mà có nước chiếu xen vào
 - 120 nước liền không ăn quân thì hoà
 
 ## Giấy phép

@@ -14,6 +14,7 @@ t('Đen chiếu mãi','3k5/9/9/9/9/9/9/r8/9/4K4 b',['a2a0','e0e1','a0a1','e1e0',
 const ch='4k4/9/9/9/2c6/R8/9/9/9/3K5 w', D=['a4a5','c5c4','a5a4','c4c5'];
 t('Đuổi mãi một quân: bên đuổi thua',ch,rep(D,2),'b',/Đỏ đuổi mãi/);
 t('Đuổi quân có quân giữ: không tính đuổi, hoà','2r1k4/9/9/9/2c6/R8/9/9/9/3K5 w',rep(D,2),null,/lặp lại 3 lần/);
+t('Đuổi mãi nhưng bên kia có chiếu xen vào: hoà','4k4/4aR3/2P2a3/9/9/6n2/9/B4N3/3K4r/3C2p1N w',rep(['d1d2','i1i2','d2d1','i2i1'],2),null,/lặp lại 3 lần/);
 t('Lặp thường: hoà','4k4/9/9/9/9/9/9/9/R8/3K5 w',rep(['a1b1','e9e8','b1a1','e8e9'],2),null,/lặp lại 3 lần/);
 for(const [i,f,m]of[[1,'5rr2/4k4/4c4/8c/9/4N4/9/9/5K3/4C3R w','e4f6 e7f7 f6e4 f7e7'],[2,'1r7/5k3/9/8c/9/9/4c4/4r4/5C3/3RKR3 w','f1e1 e2f2 e1f1 f2e2']])
   t('Hai bên cùng chiếu mãi: hoà ('+i+')',f,rep(m.split(' '),2),null,/lặp lại 3 lần/);

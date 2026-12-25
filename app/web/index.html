@@ -580,10 +580,10 @@ function checkOver(){
   const idx=[]; P.forEach((e,i)=>{if(e.k===pe.k)idx.push(i);}); const n=idx.length;
   if(n>=2){
     // who is at fault in the repeated moves: checking every move, or chasing the same piece every move
-    const from=idx[Math.max(0,n-3)], fault={};
+    const from=idx[Math.max(0,n-3)], fault={}, anyChk=P.slice(from+1).some(e=>e.chk); // like Pikafish: no chase verdict when a check comes in between
     for(const [col,par]of[[mover,0],[G.turn,1]]){let all=true, chase=null;
       for(let i=from+1;i<=last;i++){if((last-i)%2!==par)continue; if(!P[i].chk)all=false; chase=chase?chase.filter(x=>P[i].ch.includes(x)):P[i].ch;}
-      fault[col]=all?2:chase&&chase.length?1:0;}
+      fault[col]=all?2:!anyChk&&chase&&chase.length?1:0;}
     const a=fault.r, b=fault.b, bad=a===b?null:a>b?'r':'b', why=bad&&(fault[bad]===2?'chiếu mãi':'đuổi mãi một quân');
     if(n>=3){G.over=bad?{winner:opp(bad),msg:`${SIDE[bad]} ${why} không đổi nước, bị xử thua.`}:{winner:null,msg:'Thế cờ lặp lại 3 lần, xử hoà.'};return;}
     G.warn=bad?`${SIDE[bad]} đang ${why}. Lặp thêm lần nữa sẽ bị xử thua.`:'Thế cờ đã lặp 2 lần. Lặp thêm lần nữa sẽ xử hoà.';

@@ -39,7 +39,7 @@ Pikafish chạy thành tiến trình riêng, trang nói chuyện bằng UCI qua 
 ## Luật (không tự đổi)
 
 - Hết nước đi là thua, kể cả khi không bị chiếu.
-- Lặp thế cờ 3 lần: bên chiếu mãi thua; không ai chiếu mãi thì bên đuổi mãi một quân thua; còn lại hoà.
+- Lặp thế cờ 3 lần: bên chiếu mãi thua; không ai chiếu mãi thì bên đuổi mãi một quân thua; còn lại hoà. Đang đuổi mà có nước chiếu xen vào (không chiếu mãi) thì hoà, giống Pikafish (anh Quyên chốt ngày 25/12/2026). Sửa chỗ này thì chạy `tools/so-luat.js` so với engine.
 - 120 nước liền không ăn quân thì hoà.
 
 ## Không được làm
