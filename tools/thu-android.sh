@@ -4,6 +4,8 @@
 set -euo pipefail
 P=top.qvtek.cotuong
 mkdir -p thu
+# trên máy ảo x86, tiến trình arm64 mang tên của lớp dịch
+engine_ps() { adb shell ps -A -o PID,PPID,NAME,ARGS | tr -d '\r' | grep -E 'pikafish|program_runner'; }
 trap 'adb logcat -d > thu/logcat.txt 2>/dev/null || true; adb exec-out screencap -p > thu/cuoi.png 2>/dev/null || true' EXIT
 adb shell getprop ro.product.cpu.abilist
 adb shell cmd connectivity airplane-mode enable
@@ -33,11 +35,15 @@ wait_for bestmove 1 30
 sleep 3; adb exec-out screencap -p > thu/3-may-tra-nuoc.png
 # rời app rồi quay lại: engine vẫn sống
 adb shell input keyevent KEYCODE_HOME; sleep 3
-adb shell ps -A | grep pikafish
+engine_ps
 adb shell am start -W -n $P/.MainActivity; sleep 2
 [ "$(count 'engine started')" = 1 ]
-# thoát hẳn: engine phải tắt theo
-adb shell am force-stop $P; sleep 2
-if adb shell ps -A | grep pikafish; then echo "engine còn sót"; exit 1; fi
+# bấm Back khi đang mở menu chỉ đóng menu, bấm nữa mới thoát; thoát hẳn thì engine phải tắt theo
+adb shell input tap $((30*dpi/160)) $(((82+bar)*dpi/160)); sleep 2; adb exec-out screencap -p > thu/4-menu.png
+adb shell input keyevent KEYCODE_BACK; sleep 2; adb exec-out screencap -p > thu/5-dong-menu.png
+adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity' | grep $P
+engine_ps
+adb shell input keyevent KEYCODE_BACK; sleep 4
+if engine_ps; then echo "engine còn sót"; exit 1; fi
 adb logcat -d -s CoTuong:V
 echo "Ổn"
