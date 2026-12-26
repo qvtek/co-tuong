@@ -1,7 +1,7 @@
 // Dựng sách khai cuộc bằng Pikafish rồi ghi vào app/web/index.html. Bắt đầu từ các thế có tên trong khai-cuoc.txt,
 // thế nào hay gặp thì đào trước; mỗi thế hỏi engine các nước tốt nhất, xong tính ngược từ ngọn về gốc.
 // Ba lượt: lượt rộng để đối thủ đi lạ vẫn có bài, lượt sâu đào theo những nước máy hay chọn,
-// lượt đường dài đi tiếp từ mỗi thế có tên theo nước hay nhất và nước nhì cho tới nước LONG.
+// lượt đường dài đi tiếp từ mỗi thế có tên theo nước đứng đầu và nước nhì cho tới nước LONG.
 // node tools/tao-khai-cuoc.js <file pikafish> <file nhớ .json> <số thế lượt rộng> <tổng số thế sau lượt sâu> <ms mỗi thế> [số engine]
 // Kết quả engine nằm trong file nhớ, dừng giữa chừng chạy lại vẫn tiếp được.
 const {spawn}=require('child_process'),fs=require('fs'),path=require('path'), T=require('./luat.js');
@@ -46,20 +46,28 @@ const order=[];
       db[x.k]={n:x.ms.length,m}; busy--; if(++done%200===0){fs.writeFileSync(file,JSON.stringify(db)); console.log(`${all.size} thế, sâu ${x.ms.length}, ${Math.round((Date.now()-t0)/1000)} giây`);}}
     spread(x.k,x.ms,x.side,x.p); if(!all.has(x.k)){all.add(x.k); order.push(x);}}}));
   console.log(`${deep?'Lượt sâu':'Lượt rộng'} xong: ${all.size} thế, hỏi engine ${done}, ${Math.round((Date.now()-t0)/1000)} giây`);}
-  const long=lines.flatMap(l=>{const ms=l.slice(l.indexOf(':')+1).trim().split(/\s+/); return [[ms,0],[ms,1]];});
-  await Promise.all(E.map(async e=>{for(let j; j=long.shift();){let [ms,alt]=j; const seen=new Set();
-    while(ms.length<LONG){const a=at(ms); if(T.G.over||seen.has(a.k))break; seen.add(a.k);
-      if(!db[a.k]){const m={}; for(const [u,s] of await e.go(ms,PV,MS)){const c=canon(a.side,u); if(m[c]==null||s>m[c])m[c]=s;} db[a.k]={n:ms.length,m}; if(++done%200===0){fs.writeFileSync(file,JSON.stringify(db)); console.log(`đường dài, còn ${long.length}, ${Math.round((Date.now()-t0)/1000)} giây`);}}
-      if(!all.has(a.k)){all.add(a.k); order.push({k:a.k,side:a.side,ms});}
-      const c=Object.entries(db[a.k].m).sort((x,y)=>y[1]-x[1]); if(!c.length)break; const u=alt&&c[1]&&c[0][1]-c[1][1]<=12?c[1][0]:c[0][0]; alt=0; ms=[...ms,a.side===1?mir(u):u];}}}));
-  console.log(`Lượt đường dài xong: ${all.size} thế, hỏi engine ${done}, ${Math.round((Date.now()-t0)/1000)} giây`);
-  E.forEach(e=>e.quit()); fs.writeFileSync(file,JSON.stringify(db));
-
   // tính ngược: điểm một nước = âm điểm thế sau nó nếu thế đó có trong sách
-  const kids=new Map(); for(const x of order)for(const u of Object.keys(db[x.k].m)){let k=null; try{k=at([...x.ms,x.side===1?mir(u):u]).k;}catch(e){} if(k&&all.has(k)){let o=kids.get(x.k); if(!o)kids.set(x.k,o={}); o[u]=k;}}
-  const val={}; for(const x of order)val[x.k]=Math.max(...Object.values(db[x.k].m));
-  const score=(k,u)=>{const c=kids.get(k); return c&&c[u]?-val[c[u]]:db[k].m[u];};
-  const byDeep=order.slice().sort((x,y)=>y.ms.length-x.ms.length); for(let i=0;i<4;i++)for(const x of byDeep)val[x.k]=Math.max(...Object.keys(db[x.k].m).map(u=>score(x.k,u)));
+  const kid={}, val={}; let byDeep;
+  const child=x=>{let o=kid[x.k]; if(!o){o=kid[x.k]={}; for(const u of Object.keys(db[x.k].m)){try{o[u]=at([...x.ms,x.side===1?mir(u):u]).k;}catch(e){}}} return o;};
+  const score=(k,u)=>{const c=kid[k]&&kid[k][u]; return c&&all.has(c)?-val[c]:db[k].m[u];};
+  function backup(){for(const x of order){child(x); val[x.k]=Math.max(...Object.values(db[x.k].m));}
+    byDeep=order.slice().sort((x,y)=>y.ms.length-x.ms.length); for(let i=0;i<4;i++)for(const x of byDeep)val[x.k]=Math.max(...Object.keys(db[x.k].m).map(u=>score(x.k,u)));}
+  const ranked=k=>Object.keys(db[k].m).map(u=>[u,Math.round(val[k]-score(k,u))]).sort((a,b)=>a[1]-b[1]);
+  // đào xong điểm đổi, nước đứng đầu có khi đổi theo, nên tính lại rồi đi lại tới khi đường đứng đầu nào cũng đủ dài
+  for(let round=1;round<=60;round++){backup(); const todo=new Map(); let short=0;
+    for(const l of lines)for(const second of [0,1]){let ms=l.slice(l.indexOf(':')+1).trim().split(/\s+/), alt=second; const seen=new Set();
+      while(ms.length<LONG){const a=at(ms); if(T.G.over||seen.has(a.k))break; seen.add(a.k); if(!all.has(a.k)){short++; todo.set(a.k,ms); break;}
+        const c=ranked(a.k); if(!c.length)break; const u=alt&&c[1]&&c[1][1]<=12?c[1][0]:c[0][0]; alt=0; ms=[...ms,a.side===1?mir(u):u];}}
+    console.log(`đường dài vòng ${round}: ${short} đường còn ngắn, ${all.size} thế, hỏi engine ${done}, ${Math.round((Date.now()-t0)/1000)} giây`); if(!short)break;
+    const q=[...todo.values()];
+    await Promise.all(E.map(async e=>{for(let ms; ms=q.shift();){const seen=new Set();
+      while(ms.length<LONG){const a=at(ms); if(T.G.over||seen.has(a.k))break; seen.add(a.k);
+        if(!db[a.k]){const m={}; for(const [u,s] of await e.go(ms,PV,MS)){const c=canon(a.side,u); if(m[c]==null||s>m[c])m[c]=s;} db[a.k]={n:ms.length,m}; done++;}
+        if(!all.has(a.k)){all.add(a.k); order.push({k:a.k,side:a.side,ms});}
+        const c=Object.entries(db[a.k].m).sort((x,y)=>y[1]-x[1]); if(!c.length)break; ms=[...ms,a.side===1?mir(c[0][0]):c[0][0]];}}}));
+    fs.writeFileSync(file,JSON.stringify(db));}
+  backup(); E.forEach(e=>e.quit());
+
   let nm=0; const out=byDeep.reverse().map(x=>{const ms=Object.keys(db[x.k].m).map(u=>[u,Math.round(val[x.k]-score(x.k,u))]).filter(m=>m[1]<=25).sort((a,b)=>a[1]-b[1]); nm+=ms.length; return x.k+','+Math.round(val[x.k])+','+ms.map(m=>m[0]+m[1]).join(',');});
   let h=fs.readFileSync(page,'utf8'); const put=(a,b,s)=>{const i=h.indexOf(a)+a.length,j=h.indexOf(b); if(j<i)throw new Error('không thấy '+a); h=h.slice(0,i)+s+h.slice(j);};
   put('/*BOOK*/','/*ENDBOOK*/',"'"+out.join(';')+"'"); put('/*NAMES*/','/*ENDNAMES*/',"'"+Object.entries(names).map(([k,n])=>k+'='+n).join(';')+"'"); fs.writeFileSync(page,h);
