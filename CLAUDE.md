@@ -10,10 +10,11 @@ App cờ tướng cho Android và Windows, máy đánh bằng engine Pikafish. V
 - `app/web/index.html`: toàn bộ giao diện, luật, âm thanh. Một file, font nhúng sẵn, không gọi mạng. Cả hai app dùng chung file này.
 - `engine/VERSION`: commit Pikafish và SHA-256 của mạng nơ-ron. Đổi một cái thì phải thử lại cái kia, engine không nhận mạng khác kiến trúc.
 - `engine/build-android.sh`: dịch Pikafish ra 2 file arm64 (thường và dotprod). Chỉ chạy được trong GitHub Actions vì cần NDK.
+- `engine/build-windows.sh`: dịch chéo trên Linux ra 2 file exe (AVX2 và SSE4.1), cần gói `g++-mingw-w64-x86-64-posix`.
 - `app/android/`: vỏ Android. `Engine.java` lo tiến trình Pikafish, `MainActivity.java` lo WebView và cầu nối.
-- `.github/workflows/app.yml`: đẩy lên `main` hay nhánh `claude/**` là build APK và chạy thử trên máy ảo (`tools/thu-android.sh`). Chỉ `main` mới đưa lên release `app-latest`, và phải có khoá ký trong Secrets. Ghi chú release có dòng `Bản build: N`, app dựa vào đó để báo cập nhật, đừng xoá.
+- `.github/workflows/app.yml`: đẩy lên `main` hay nhánh `claude/**` là build APK với file Setup, chạy thử trên máy ảo Android (`tools/thu-android.sh`) và máy Windows (`tools/thu-windows.js`). Chỉ `main` mới đưa lên release `app-latest`, và phải có khoá ký trong Secrets. Ghi chú release có dòng `Bản build: N`, app dựa vào đó để báo cập nhật, đừng xoá.
 - `tools/`: sửa trang xong thì chạy `test-luat.js` (luật) và `thu-trang.js <pikafish>` (bấm thử cả trang). Đổi `LEVELS` thì chạy `dau-muc.js` cho hai mức đánh nhau.
-- `app/desktop/`: chưa có, xem kế hoạch.
+- `app/desktop/`: vỏ Windows bằng Tauri. `src/engine.rs` lo tiến trình Pikafish, `src/main.rs` lo cửa sổ và `CtNative`. File Setup chỉ đóng gói trong GitHub Actions.
 
 ## Trang cờ nối với engine
 

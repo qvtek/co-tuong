@@ -1,16 +1,29 @@
 # Cờ Tướng
 
-App cờ tướng cho Android, máy đánh bằng Pikafish chạy thẳng trên điện thoại. Miễn phí, không quảng cáo, không cần mạng. Bản Windows sẽ có sau.
+App cờ tướng cho Android và Windows, máy đánh bằng Pikafish chạy thẳng trên máy bạn. Miễn phí, không quảng cáo, không cần mạng.
 
 ## Tải và cài
 
 Trang tải: https://github.com/qvtek/co-tuong/releases/tag/app-latest
 
+### Android
+
 1. Tải `CoTuong.apk` về điện thoại.
 2. Mở file để cài. Máy hỏi thì cho phép cài từ nguồn ngoài.
 3. Lần đầu mở app đợi vài giây để chép dữ liệu engine.
 
-Cần Android 10 trở lên, máy 64-bit (arm64). Có bản mới thì lúc mở app sẽ hiện thông báo, bấm vào tải về rồi cài đè, ván cờ và cài đặt vẫn còn. App chỉ lên mạng đúng một việc đó.
+Cần Android 10 trở lên, máy 64-bit (arm64).
+
+### Windows
+
+1. Tải `CoTuong-Windows-Setup.exe` rồi chạy.
+2. Windows hiện bảng xanh "Windows protected your PC" thì bấm More info, rồi Run anyway. App chưa mua chữ ký số nên bị hỏi vậy.
+
+Cần Windows 10 trở lên, 64-bit.
+
+### Cập nhật
+
+Có bản mới thì lúc mở app sẽ hiện thông báo, bấm vào tải về rồi cài đè, ván cờ và cài đặt vẫn còn. App chỉ lên mạng đúng một việc đó.
 
 ## Có gì
 
@@ -19,7 +32,7 @@ Cần Android 10 trở lên, máy 64-bit (arm64). Có bản mới thì lúc mở
 - Phân tích 3 nước hay nhất, có điểm và mũi tên trên bàn. Bí thì cho máy đi giùm một nước
 - Đi lại, xem lại từng nước, đi tiếp từ một nước cũ
 - Sắp quân, chép và dán FEN, chép biên bản
-- Quét bàn cờ bằng camera hoặc từ ảnh
+- Quét bàn cờ từ ảnh, bằng camera (Android) hoặc chụp màn hình (Windows)
 - Tiếng quân cờ, giọng đọc "Chiếu tướng!"
 
 ## Luật

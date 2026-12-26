@@ -66,16 +66,19 @@ Xong khi: anh Quyên nói bản Android ổn. Chưa có câu đó thì đừng q
 
 ## Bước 5. Windows (`app/desktop`)
 
-- [ ] Job Windows: `make build ARCH=x86-64-avx2 COMP=mingw` và `ARCH=x86-64-sse41-popcnt`. Liên kết tĩnh, không cần DLL đi kèm.
-- [ ] Mỗi bản Windows chạy thử trong Actions: `uci`, `isready`, `go depth 10`, phải ra `bestmove`.
-- [ ] Chép vỏ Tauri từ cờ úp, bỏ phần C++ trong `build.rs`.
-- [ ] Đóng gói 2 file exe và `pikafish.nnue` vào cùng một thư mục resource. Chạy engine với thư mục làm việc là thư mục đó, ẩn cửa sổ đen (`CREATE_NO_WINDOW`).
-- [ ] CPU có AVX2 thì dùng bản AVX2, không thì bản SSE4.1 (`is_x86_feature_detected!`).
-- [ ] Làm `CtNative` theo bảng trong `CLAUDE.md`. Đóng app là engine phải tắt theo.
-- [ ] Nút Quét: thử `getDisplayMedia` trong WebView2 như cờ úp.
-- [ ] Thêm job Windows vào `app.yml`, đưa file Setup lên cùng release `app-latest`.
+- [x] Dịch chéo trên Linux (`engine/build-windows.sh`): `make build ARCH=x86-64-avx2 COMP=mingw` và `ARCH=x86-64-sse41-popcnt`. Liên kết tĩnh, không cần DLL đi kèm.
+- [x] Mỗi bản Windows chạy thử trong Actions: `uci`, `isready`, `go depth 10`, phải ra `bestmove`. Hai bản chạy `bench` phải ra cùng số nút.
+- [x] Chép vỏ Tauri từ cờ úp, bỏ phần C++ trong `build.rs`.
+- [x] Đóng gói 2 file exe và `pikafish.nnue` vào cùng một thư mục resource. Chạy engine với thư mục làm việc là thư mục đó, ẩn cửa sổ đen (`CREATE_NO_WINDOW`).
+- [x] CPU có AVX2 thì dùng bản AVX2, không thì bản SSE4.1 (`is_x86_feature_detected!`).
+- [x] Làm `CtNative` theo bảng trong `CLAUDE.md`. Đóng app là engine phải tắt theo.
+- [x] Nút Quét: thử `getDisplayMedia` trong WebView2 như cờ úp. Chụp được, nhưng máy thử tự đồng ý hộp chọn màn hình, chưa ai bấm tay.
+- [x] Thêm job Windows vào `app.yml`, đưa file Setup lên cùng release `app-latest`.
+- [ ] Anh Quyên cài thử trên máy Windows thật.
 
 Xong khi: cài được bằng file Setup, máy trả nước, đóng app không còn `pikafish` trong Task Manager.
+
+Đã thử trên máy Windows của GitHub Actions (`tools/thu-windows.js`): cài bằng Setup vào thư mục có dấu, máy trả nước, engine chết thì mở lại, cài đè còn ván cũ, đóng app hay app bị tắt ngang thì engine tắt. Chưa thử: máy thật, app chạy với bản SSE4.1 (engine SSE4.1 chạy riêng thì được), giọng đọc.
 
 ## Để sau
 
