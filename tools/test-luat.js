@@ -30,4 +30,13 @@ t('Chiếu bí','4k4/8R/9/9/9/9/9/9/R8/3K5 w',['a1a9'],'r',/Đen bị chiếu b�
     if(!ok.length)break; L.move(L.toUci(ok[(n*7)%ok.length])); n++; last=L.G.over;}
   const ok=n===120&&last&&last.winner===null&&/120 nước/.test(last.msg); if(!ok)bad++; console.log(ok?'ĐẬU':'RỚT','120 nước không ăn quân: hoà |',n,last&&last.msg);
 }
+{ // sách khai cuộc: soi gương ra cùng một thế, nước nào cũng hợp luật, máy đi theo sách được cả hai bên
+  const chk=(n,c,x)=>{if(!c)bad++; console.log(c?'ĐẬU':'RỚT',n,'|',x);};
+  const at=ms=>{L.load(L.START_FEN); ms.forEach(m=>L.move(m)); return L.G;}, mir=u=>L.toUci(L.mirMove(L.fromUci(u)));
+  const a=['h2e2','h9g7','h0g2','i9h9'], S1=at(a), k1=L.bookKey(S1).k, m1=L.bookMoves(S1).map(x=>mir(L.toUci(x[0]))+x[1]).sort().join(), n1=L.openingName(S1), S2=at(a.map(mir)), m2=L.bookMoves(S2).map(x=>L.toUci(x[0])+x[1]).sort().join();
+  chk('sách: soi gương',k1===L.bookKey(S2).k&&m1&&m1===m2&&n1===L.openingName(S2),m2+' '+n1);
+  let min=99,sum=0,names=new Set(),first=new Set(); for(let g=0;g<300;g++){const S=at([]); let n=0; for(;;){const m=L.bookPick(S,5); if(m<0)break; if(!n)first.add(L.toUci(m)); L.move(L.toUci(m)); n++;} min=Math.min(min,n); sum+=n; names.add(L.openingName(L.G));}
+  chk('sách: 300 ván tự đi',min>=6,`ngắn nhất ${min} nước, trung bình ${(sum/300).toFixed(1)}; nước đầu: ${[...first].join(' ')}; ${names.size} khai cuộc: ${[...names].join(' / ')}`);
+  for(const [lv,mx] of [[1,6],[2,12]]){let n=0; const S=at([]); for(;;){const m=L.bookPick(S,lv); if(m<0)break; L.move(L.toUci(m)); n++;} chk('sách: mức '+lv+' rời sách sớm',n<=mx,n+' nước');}
+}
 console.log(bad?`${bad} mục rớt`:'Đậu hết'); process.exit(bad?1:0);

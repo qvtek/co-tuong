@@ -37,8 +37,8 @@ async function tap(p,u){const c='abcdefghi'.indexOf(u[0]), r=9-u[1]; const [x,y]
   ok('cài bằng file Setup',install()===0&&fs.existsSync(exe),fs.existsSync(dir)?fs.readdirSync(dir).join(', '):'không có thư mục');
   let {b,p}=await open();
   ok('trang có CtNative',await p.evaluate(()=>window.CtNative&&CtNative.app==='windows'&&CtNative.threads()>0&&!window.CtAndroid),await p.evaluate(()=>`${CtNative.threads()} nhân, bản ${CtNative.build()}, ${location.href}`));
-  await tap(p,'e3'); await tap(p,'e4'); ok('máy trả nước',await until(async()=>await mv(p)===2)); ok('đúng một engine',eng().length===1,eng().join());
-  await p.click('#tbAn'); ok('phân tích 3 nước',await until(()=>p.evaluate(()=>document.querySelectorAll('#anLines li').length===3))); await p.screenshot({path:path.join(shots,'choi.png')}); await p.click('#tbAn');
+  await tap(p,'e0'); await tap(p,'e1'); /* nước dở, không có trong sách nên engine phải tính */ ok('máy trả nước',await until(async()=>await mv(p)===2)); ok('đúng một engine',eng().length===1,eng().join());
+  await p.click('#tbAn'); ok('phân tích 3 nước',await until(()=>p.evaluate(()=>[...document.querySelectorAll('#anLines .sc')].filter(e=>e.textContent).length===3))); await p.screenshot({path:path.join(shots,'choi.png')}); await p.click('#tbAn');
   const old=eng()[0]; spawnSync('taskkill',['/F','/IM',old.split(' ')[0]]); await tap(p,'c3'); await tap(p,'c4');
   ok('engine chết thì mở lại, đi tiếp',await until(async()=>await mv(p)===4)&&eng().length===1&&eng()[0]!==old,old+' -> '+eng());
   await p.reload(); await p.waitForSelector('#board'); await sleep(1500); ok('mở lại trang còn ván cũ, vẫn một engine',await mv(p)===4&&eng().length===1,eng().join());

@@ -20,15 +20,16 @@ wait_for() { # <chuỗi> <số lần> <giây>
 adb shell am start -W -n $P/.MainActivity
 wait_for readyok 1 90
 sleep 3; adb exec-out screencap -p > thu/1-mo-app.png
-# Tốt giữa của Đỏ nằm giữa màn hình, cách mép trên của trang 480 dp, ô trước mặt nó 440 dp (máy rộng 393 dp).
+# Đi Tướng Đỏ tiến 1: nước dở nên không có trong sách khai cuộc, engine phải tự tính. Tướng nằm giữa màn hình,
+# cách mép trên của trang 601 dp, ô trước mặt nó 561 dp (máy rộng 393 dp).
 # Chiều cao thanh trạng thái mỗi máy mỗi khác nên thử vài mức.
 size=$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${size%x*}
 dpi=$(adb shell wm density | tr -d '\r' | grep -oE '[0-9]+' | tail -1)
 echo "màn hình $size, $dpi dpi"
 for bar in 24 48 0 36; do
-  adb shell input tap $((W/2)) $(((480+bar)*dpi/160)); sleep 1
+  adb shell input tap $((W/2)) $(((601+bar)*dpi/160)); sleep 1
   adb exec-out screencap -p > thu/2-chon.png
-  adb shell input tap $((W/2)) $(((440+bar)*dpi/160)); sleep 6
+  adb shell input tap $((W/2)) $(((561+bar)*dpi/160)); sleep 6
   [ "$(count bestmove)" -ge 1 ] && break
 done
 wait_for bestmove 1 30

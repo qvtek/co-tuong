@@ -53,7 +53,8 @@ body{color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5}
 .boardWrap{min-width:0}
 .boardBox{position:relative}
 .players{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
-.prow{display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 10px;border-radius:10px;border:1px solid transparent;flex-wrap:wrap}
+/* Fixed heights here, in the nav bar and in the analysis: anything above or around the board that grows makes the board jump. */
+.prow{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px;border-radius:10px;border:1px solid transparent;overflow:hidden}
 .prow.active{background:var(--panel);border-color:var(--line)}
 .prow.active.r{box-shadow:inset 4px 0 0 var(--red)} .prow.active.b{box-shadow:inset 4px 0 0 var(--ink)}
 .pdot{width:12px;height:12px;border-radius:50%;flex:none}
@@ -64,9 +65,10 @@ body{color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5}
 .prow:not(.active) .pname{color:var(--muted);font-weight:600}
 .pstate{font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--line);color:var(--ink);white-space:nowrap}
 .pstate.alert{background:var(--accent);color:#fff} .pstate.ok{background:var(--ok);color:#fff}
-.pcaps{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto;justify-content:flex-end;min-width:0}
-.pcaps .chip{width:24px;height:24px;font-size:13px}
-.pcaps .none{font-size:12px;color:var(--muted)}
+.pcaps{display:flex;gap:4px;margin-left:auto;justify-content:flex-end;min-width:0}
+.pcaps .chip{position:relative;flex:none;width:24px;height:24px;font-size:13px}
+.pcaps .chip b{position:absolute;right:-3px;bottom:-4px;min-width:12px;height:12px;border-radius:6px;background:var(--ink);color:var(--panel);font:700 9px/12px var(--f-ui);text-align:center}
+.pcaps .none{font-size:12px;color:var(--muted);white-space:nowrap}
 .toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);width:max-content;max-width:90%;text-align:center;pointer-events:none}
 .overBtns{display:flex;gap:8px;flex-wrap:wrap}.overBtns button{flex:1 1 auto}
 @media (prefers-reduced-motion:reduce){.prow.active .pdot{animation:none}}
@@ -99,7 +101,9 @@ h2{margin:0 0 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em
 .capRow .who{font-size:13px;color:var(--muted);width:58px;flex:none}
 .chip{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--face);font-family:var(--f-han);font-weight:900;font-size:14px;box-shadow:inset 0 0 0 2px currentColor}
 .chip.r{color:var(--red)} .chip.b{color:var(--blk)}
-.logBox{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.opening{margin:0;height:21px;line-height:21px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logBox{height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.logBox{position:relative}
 table.log{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .log td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .log td.n{color:var(--muted);width:28px;text-align:right}
@@ -160,7 +164,8 @@ svg.lap{stroke:none} .lapBody{fill:#3a3f3c} .lapScr.b{fill:#0d0f0e} .lapScr.r{fi
 .navbar .ico{padding:8px 14px}
 .navbar #undoBtn{margin-left:auto;display:flex;align-items:center;gap:6px}
 .turnChip{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
-.turnChip{cursor:pointer;font-weight:700}
+.turnChip{cursor:pointer;font-weight:700;height:34px;min-width:0;white-space:nowrap;overflow:hidden}
+.turnChip i,.turnChip .swap{flex:none}
 .turnChip:disabled{opacity:1;cursor:default}
 .turnChip .swap{width:16px;height:16px;color:var(--muted);stroke-width:2.2}
 .turnChip i{width:12px;height:12px;border-radius:50%;display:inline-block}
@@ -175,14 +180,15 @@ svg.lap{stroke:none} .lapBody{fill:#3a3f3c} .lapScr.b{fill:#0d0f0e} .lapScr.r{fi
 .tabs button[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--ink)}
 .tabPane{display:flex;flex-direction:column;gap:10px}
 .anHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.anInfo{font-size:12.5px;color:var(--muted)}
-.anEval{font-size:20px;font-weight:800;min-height:1.2em}
-.anEval small{font-size:13px;font-weight:600;color:var(--muted)}
+.anInfo{flex-basis:100%;height:1.5em;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.anEval{font-size:20px;line-height:1.4;font-weight:800;height:54px;overflow:hidden}
+.anEval small{display:block;font-size:13px;line-height:1.5;font-weight:600;color:var(--muted)}
 .anLines{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .anLines li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline}
 .anLines li:first-child{border-color:var(--ok)}
 .anLines .sc{font-weight:800;font-variant-numeric:tabular-nums;min-width:52px;white-space:nowrap}
-.anLines .pv{font-size:13.5px;line-height:1.55}
+.anLines .pv{font-size:13.5px;line-height:21px;height:42px;overflow:hidden}
+.anLines.old,.anEval.old{opacity:.45}
 .anLines .pv b{font-weight:800}
 .anLines .pv em{font-style:normal;color:var(--muted);font-size:12px}
 .note{margin:0;color:var(--muted);font-size:12.5px}
@@ -217,6 +223,7 @@ label.inline{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weigh
   .app{padding-block:10px 24px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
   .top{margin-bottom:8px} .top h1{font-size:22px} .top p{display:none}
   .toolbar button span{font-size:9.5px}
+  .pstate.soft{display:none} .pcaps{gap:2px}
 }
 .chip.tk,.footRow{display:none}
 /* desktop: full window, bare icon toolbar on top, board as tall as the window */
@@ -237,9 +244,9 @@ body.desk{overflow:hidden}
 .desk .boardWrap{display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}
 .desk .boardBox{width:100%}
 .desk .panel{min-height:0;gap:0;border-left:1px solid var(--line)}
-.desk .panelBody{flex:1;min-height:0;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:14px}
+.desk .panelBody{flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable;padding:14px 18px;display:flex;flex-direction:column;gap:14px}
 .desk .panelBody .players{margin:0}
-.desk .logBox{max-height:none}
+.desk .logBox{height:auto}
 .desk .deskFoot{flex:none;padding:6px 18px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
 .desk .review{margin:0;box-shadow:none}
 .desk .setupBar{margin:0;border:0;padding:8px 0}
@@ -248,7 +255,7 @@ body.desk{overflow:hidden}
 .desk .navbar .ico{border:0;background:transparent;padding:8px 12px}
 .desk .navbar .ico svg{width:30px;height:30px;stroke-width:2.6}
 .desk .navbar #undoBtn{margin-left:0;border:0;background:transparent}
-.desk .turnChip{border:0;background:transparent;font-size:14px;padding:0 4px;gap:8px}
+.desk .turnChip{flex:1;justify-content:flex-start;height:52px;border:0;background:transparent;font-size:14px;padding:0 4px;gap:8px}
 .desk .turnChip i{display:none}
 .desk .chip.tk{display:inline-grid;width:44px;height:44px;font-size:24px;color:#fff}
 .desk .chip.tk.r{background:var(--red);box-shadow:inset 0 0 0 3px #fff,0 0 0 2px var(--red)}
@@ -285,13 +292,13 @@ body.desk{overflow:hidden}
       <defs><marker id="arrowHead" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowHead"/></marker></defs>
       <g id="grid"></g><g id="marks"></g><g id="pieces"></g><g id="targets"></g><g id="arrows"></g>
     </svg></div>
-      <div class="review" id="review" hidden><span id="reviewTxt"></span><button type="button" id="reviewHere">Đi tiếp từ đây</button><button type="button" id="reviewLive">Về hiện tại</button></div>
       <div class="navbar" id="navbar">
         <button type="button" id="navPrev" class="ico" title="Xem nước trước"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M15 5l-7 7 7 7"/></svg></button>
         <button type="button" id="navNext" class="ico" title="Xem nước sau"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M9 5l7 7-7 7"/></svg></button>
         <button type="button" class="turnChip" id="turnChip" title="Bấm để đổi bên đi"></button>
         <button type="button" id="undoBtn" class="ico" title="Đi lại" aria-label="Đi lại"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M9 13L4 8l5-5"/><path d="M4 8h10a6 6 0 0 1 0 12h-4"/></svg></button>
       </div>
+      <div class="review" id="review" hidden><span id="reviewTxt"></span><button type="button" id="reviewHere">Đi tiếp từ đây</button><button type="button" id="reviewLive">Về hiện tại</button></div>
       <div class="setupBar" id="setupBar" hidden>
         <p class="setupHelp">Chọn quân rồi chạm vào ô để đặt. Chạm lại đúng quân đó để nhấc ra.</p>
         <div class="palette" id="palette"></div>
@@ -315,6 +322,7 @@ body.desk{overflow:hidden}
         <p class="note">Dấu cộng là Đỏ hơn, dấu trừ là Đen hơn. Lệch 1.00 là bên hơn đã có cơ hội thắng rõ.</p>
       </div>
       <div class="tabPane" id="paneLog" role="tabpanel" hidden>
+        <p class="opening" id="opening"></p>
         <div class="logBox"><table class="log"><tbody id="log"></tbody></table></div>
         <div class="btns"><button type="button" id="copyLog"><svg viewBox="0 0 24 24" aria-hidden="true" ><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Chép biên bản</span></button></div>
       </div>
@@ -340,6 +348,7 @@ body.desk{overflow:hidden}
       <div class="field"><label for="timeSel">Thời gian máy nghĩ</label><select id="timeSel"><option value="auto">Theo độ khó</option><option value="1">1 giây</option><option value="2">2 giây</option><option value="5">5 giây</option><option value="10">10 giây</option><option value="20">20 giây</option></select></div>
       <div class="field"><label for="anTime">Thời gian phân tích</label><select id="anTime"><option value="5">5 giây</option><option value="10">10 giây</option><option value="30">30 giây</option><option value="0">Tới khi bấm dừng</option></select></div>
       <div class="field"><label for="thSel">Số luồng CPU</label><select id="thSel"></select></div>
+      <div class="field"><label for="bookSel">Khai cuộc</label><select id="bookSel"><option value="1">Đi theo sách</option><option value="0">Máy tự nghĩ</option></select></div>
       <div class="field"><label for="sound">Âm thanh</label><select id="sound"><option value="voice">Bật, có giọng đọc</option><option value="fx">Chỉ tiếng quân</option><option value="off">Tắt</option></select></div>
     </div>
     <p class="note" id="engInfo"></p>
@@ -528,17 +537,17 @@ document.addEventListener('touchend',unlockAudio,{passive:true});
 /* ---------- game state ---------- */
 const $=id=>document.getElementById(id);
 let G, V=null, sel=-1, selMoves=[], thinking=false, flip=false, view=null;
-const cfg={ai:'b',side:'r',level:3,time:'auto',anTime:10,threads:0};
+const cfg={ai:'b',side:'r',level:3,time:'auto',anTime:10,threads:0,book:1};
 let uid=1;
 const aiPlays=col=>cfg.ai==='both'||cfg.ai===col;
 const oneAI=()=>cfg.ai==='r'||cfg.ai==='b';
 function syncSide(){cfg.side=cfg.ai==='r'?'b':'r';}
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-function saveCfg(){const {ai,level,time,anTime,threads}=cfg; store.set('ct-cfg',{ai,level,time,anTime,threads});}
+function saveCfg(){const {ai,level,time,anTime,threads,book}=cfg; store.set('ct-cfg',{ai,level,time,anTime,threads,book});}
 function loadCfg(){
   const o=store.get('ct-cfg');
   if(o){if(['r','b','both','none'].includes(o.ai))cfg.ai=o.ai; if(LEVELS[o.level])cfg.level=o.level;
-    if(o.time)cfg.time=String(o.time); if(o.anTime!=null)cfg.anTime=+o.anTime; if(o.threads>=0)cfg.threads=+o.threads;}
+    if(o.time)cfg.time=String(o.time); if(o.anTime!=null)cfg.anTime=+o.anTime; if(o.threads>=0)cfg.threads=+o.threads; if(o.book===0)cfg.book=0;}
   syncSide();
 }
 const BACK=['r','h','e','a','k','a','e','h','r'];
@@ -616,6 +625,43 @@ function loadGame(){
   flip=!!o.flip; return true;
 }
 
+/* ---------- opening book ---------- */
+// Made by tools/tao-khai-cuoc.js. One entry per position, a position and its left-right mirror image share it:
+// key,move+points lost against the best move,...;  Names of openings: key=name;
+const BOOK_SRC='/*BOOK*/bbkn7pqupy,b2e20,c0e26,c3c410,b0c211,b2f211,b2d215,b2a215,b2g224;28q6116c14j,c6c50,h7f71,b7d71,b7f72,b7e74,b9c76,h7e77,h9g78,g6g58,h7d713;1ejstwf86nm,b9c70,b7d71,c6c52,b7e77,b7c77;tklct3o314,b9c70,h9g73,c6c54,b7e74,g6g56,b9a711,h7f713;22k9m0t0jbq,h7g70,b9c713,h9i714,c6c515,b7e719,g9e719,b7g722,h7e724,c9e725;l0ahznl775,g6g50,h9g71,c6c59,b7e710,b9c713,b7a718;27pjn7ow2df,g6g50,b9c714,c6c514,b7d716,h9g722;cjwvtnfvc5,h7e70,h7i74,b9c710,b7e712,h9g714;16i2gb78yg0,b9c70,h9g77,h7e712,b7e715,g9e716;hq68cncajs,c3c40,h0g210,g3g413,h2i218,b0d122,h2f222;iw7k7x5mgf,b0c20,h0g22,c3c43,g3g414,b2d218,a0a118;1c0xuno2rev,h0g20,g3g41,b2c22,b0a25,b2e25,c0e29;6hdiit0kaf,b0c20,g3g40,h2e23,h0g27,h0i213,h2g215;1j4g7f7p5fz,b0c20,d0e19,c0e211,h0i212,h0g213;14hmbiivu6,b2c20,g3g48,b0a216,h0g216,h0f120,b0c224;1dpjja23u8z,h0g20,b2e214,b0c215,h2e217,b2d218;21zx57p7dp9,h0g20,c3c45,b0c28,b0a214,g0e219,f0e120;1tocu55rgd,g3g40,b2d23,b0c25,c3c46,b0a27,h0g29;bmupphk62,b0c20,c3c44,a0a19,b2d212,b0a212,g3g414;v074xoiuxb,b0c20,b2e211,h2e213,g0e214,f0e119;16qk5ydi08o,c3c40,g3g411,h0f113,b0a216,b2c221;5t7h7r5lvn,b0c20,d0e117,g0e220;1o7lxvyrq8g,h0g20,b0c24,b0a28,g3g415,b2c218,g0e219;1sgsdftrhuh,c3c40,b0c212,h2h420,g3g421,g0e224;p16sy6jqbg,b0c20,h0g21,c3c47,g3g417,b2d218,h2i219;1kdslnyxnam,b0c20,g2e27,g0e29,h0i210,g3g411;1zeqgrw9wil,b2d20,h2e28,b0c29,g3g49,b2a212,h0i213;25ckk48rc4,b0c20,g3g42,c3c49,h2f214,b0d114,d0e116;277639n85xi,g3g40,a0a14,b0c27,b0a29,a3a49,f0e111;zhunkqa00p,b0c20,g2e20,g3g46,g2g18,c0e212,h0i212;ul1jo3deg7,h0g20,c3c46,b0c211,b2d218,b2e221;1o24d3vptjl,b0c20,d0e15,g0e27,f0e120,c0e221;1ij32pmjyhf,h0g20,g3g42,h2i26,b2c27,b0a210,h0i211;1ssew9m70ou,h0g20,b0c21,b2e217,c0e221;26dcb5v41je,b0c20,g3g46,c3c411,h2i212,h0g214,c0e217;1tq3m8dupex,h0g20,g3g45,b0c26,c0e216,h2i220,g0e221;wntrqt28rl,h2e20,c0e26,h0g27,g3g47,g0e27,b2e211,h2h412;1eiwb8hb4kk,b0c20,h0g28,h0i220,h2f221,e3e422;2agsxtb538u,h0g20,b0a27,b2c28,b0c211,c0e213,g0e221;1snyc4ryfwr,g0e20,a0a16,c3c410,b0c211,f0e111,h0g214;1igjm8t6ptv,h2e20,h0g24,b2c25,b0a27,b2e216,b0c221;21vqhm5y65d,b0c20,b2e22,h2e24,h0g28,d0e116,g0e220;17eivf8gq9a,c3c40,h2e216,g3g422,h2f222,h0g224,b2a225;227zpbgyq2r,g3g40,b0c22,b2e26,c3c46,h2i213;1iuuoobsrwk,b0c20,g3g417,g2c220,h0i221,b0a221;sd607k1087,h0g20,c3c44,b2e28,b0c211,h2f211,h2e223;ufs4qc2mwu,c3c40,b0c24,g3g415,b2e217,b2d218,h2i220;adku6ukh77,b0a20,b2c21,h2i21,g3g42,c0e211,i0i113;19pgzd2ifbt,h0g20,g3g40,b0c20,b0a21,h2e21,c3c42;kt2aoo4wna,b0c20,g3g42,h0g24,c3c46,h2f27,h2e211;1jul2fs9yp1,b0c20,g3g47,h2e28,h0g29,h2f212,h2i213;63utsj12cm,h0g20,c3c43,b0c27,h0i28,b2e28,g3g411;2e8wnm074pj,h0g20,b2a20,b2d20,b0c24,e2e612,b0a214;24eezctdjw,c3c40,b0c22,g3g45,h2e27,h0g210,h2i220;dkojbrvtve,g3g40,c3c41,h2i25,i0i110,b2e214,g0e218;14ix6ki8xpf,b0c20,h0g21,b2b610,b0a216,c3c418,b2a224;1wzclvmq09x,h0g20,h2e213,c0e215,d0e117,g0e220,f0e121;suwkx2840c,b0c20,h0g29,b2e219,g0e219,f0e121;nfv513pgna,h2e20,b2a24,h0g25,g3g45,h2i26,h2f27;fekulow2vx,b0c20,c3c412,h0g217,a0a119,g3g425;1bezaqrfs66,b0c20,b2e22,f0e114,c0e214,d0e122;j38k9uiky0,h0g20,c3c49,b0c212,b0a217,b2c219;14xfxau44mg,c3c40,g3g45,b0c26,h0g211,h0i220;tedmhdl10,b9c70,b7d72,b9a74,b7a75,b7c76,g9e710;13l6i4w1li3,b9c70,h9i71,g6g56,h9g78,h7f712;ldhg54uw7f,b9c70,g6g53,h9g73,h7f79,b9a711,a9a813;1u32w5qcj2,b9c70,g6g51,h9i77,h9g712,b7d714,g9e719;dmbjdpj216,g6g50,h7f79,h9g710,h9i712,h7i717,h7e723;1k19h5kp0k9,g6g50,h7e77,h7f78,h9i79,g9e714;mgjtp38kb4,h9g70,b9c73,h7f76,g6g516,h7h322;pydi2dzt9f,b9c70,g9e72,b7a75,h9g77,h9i79,h7e717;6pfu57tj7g,c6c50,a9b90,h7e78,h7f711,h9g712;81qadrx4ds,b9c70,a9a811,h9i718,h7f721,h7g723;1feh6v9exvv,b9c70,h9i72,h9g74,g6g515,h7g716,i6i518;xpln8497mm,a9b90,c6c52,b7a75,f9e814,i6i517;14zgr255i7u,b9c70,e7e31,h7f75,h9i76,h7g720,a9a822;1zrtc3iqseh,b9c70,h9g72,h9i76,c6c510,g6g510,h7i718;1bsm1gvgi9g,b9c70,g9e71,h9g77,h9i710,c9e718,h7f719;14m8alwptav,h9g70,b7a76,g6g59,h9i79,h7f715,c6c516;9rjs3jlcio,h9g70,b9c75;1l4q9dprioa,g6g50,h9g70,h7f75,h9i722,h7e723;1u9l065lx2u,b9c70,h9g722;1n0judptypa,b7a70,c6c51,h7e79,g9e710,b7b513;18r1hw67mhk,h9g70,b9c74,h9i78,h7f710,g6g520;21ugkufv70w,b9c70,h9i70,h7g71,c6c55,h7f76,h9g711;1ww2ju94bn4,b9c70,c6c59,g6g510,h9i714,h9g715,h7f721;19dn1j5ik4n,h9i70,b9c71,h7f78,h7g710,h9g719,a9a825;1l2koaotclw,b9c70,h7f713,b9a716,g6g519,b7e723,b7c723;8fqsfd8vjq,b9c70,h9i78,g6g59,h9g712,h7h316,c6c517;278oflia8to,h9g70,g6g54,h7f75,h9i716,b7a717,c9e721;1g0c5ndkmcd,g6g50,h7f72,h9g76,b7a710,i9i820,h7e722;1h2b8n3ciwk,g6g50,a9b91,h9g75,c6c56,b7a710;2ca2axdh6bm,b9c70,c6c54,h9g79,h7f714,h9i714;1iuypgf6a0r,a9a80,g6g514,g9e716,c6c520,h9i722,b7a724;zi8bohrgye,g6g50,a9b91,b7a72,h7e76,h9g710,g9e717;14gnvgbhq2y,c6c50,a9b95,g6g57,h9g713,h7e719,g9e722;1uqs9ghrje7,e7e30,h9g716,b9c716,h7h321,h7f724;lhpmrdkypx,c6c50,b7a72,a9b92,g9e79,h9g713,h7e718;ojhfps1vlq,a0b00,c3c48,h2g212,h0g213,h0i214;16s0f6npw8k,b0c20,c3c44,h2i29,i0i112,h2h115,a0a122/*ENDBOOK*/', BOOK_NAMES='/*NAMES*/16i2gb78yg0=Pháo đầu;ojhfps1vlq=Pháo đầu, Bình phong mã;29u8g3imymb=Pháo đầu, Bình phong mã;1a9y6rah0os=Pháo đầu Xe qua sông, Bình phong mã;ap23c4q795=Pháo đầu Xe qua sông, Bình phong mã;kahdoevwqo=Pháo đầu Xe qua sông, Bình phong mã bình pháo đổi xe;22gk3uc5rzz=Ngũ cửu pháo, Bình phong mã bình pháo đổi xe;20qhf9oyhao=Pháo đầu Xe tuần hà, Bình phong mã;232v6kcwn4m=Pháo đầu tiến Tốt 3, Bình phong mã;wu3867809b=Ngũ thất pháo, Bình phong mã;276lqm1fayn=Ngũ lục pháo, Bình phong mã;1l27q7v3gea=Pháo đầu, Phản cung mã;aats5h5tni=Pháo đầu, Phản cung mã;tyw8wkrcz=Pháo đầu, Đơn đề mã;2155gq4zzlt=Pháo đầu, Tam bộ hổ;fekulow2vx=Thuận pháo;1jgb06cm42v=Thuận pháo, Xe thẳng gặp Xe ngang;1yuc3i1nvkh=Thuận pháo, Xe ngang gặp Xe thẳng;14ix6ki8xpf=Nghịch pháo;17ohzlg6w26=Bán đồ nghịch pháo;28q6116c14j=Phi tượng cuộc;p16sy6jqbg=Phi tượng, Trung pháo;iw7k7x5mgf=Phi tượng, Trung pháo;1tocu55rgd=Phi tượng, Quá cung pháo;bmupphk62=Phi tượng, Quá cung pháo;277639n85xi=Phi tượng, Sĩ giác pháo;25ckk48rc4=Phi tượng, Sĩ giác pháo;1ij32pmjyhf=Phi tượng, tiến Tốt 7;14hmbiivu6=Phi tượng, tiến Tốt 3;hq68cncajs=Phi tượng, Khởi mã;16qk5ydi08o=Phi tượng, Khởi mã;22k9m0t0jbq=Tiên nhân chỉ lộ;wntrqt28rl=Tiên nhân chỉ lộ, Tốt để pháo;138dd6f6btz=Tiên nhân chỉ lộ, Tốt để pháo chuyển Trung pháo;2bc2xtzqzbm=Tiên nhân chỉ lộ, Tốt để pháo chuyển Trung pháo;sjqg2xm5j9=Tiên nhân chỉ lộ, Tốt để pháo chuyển Phi tượng;1igjm8t6ptv=Đối binh cuộc;1dpjja23u8z=Tiên nhân chỉ lộ, Phi tượng;1zeqgrw9wil=Tiên nhân chỉ lộ, Phi tượng;suwkx2840c=Tiên nhân chỉ lộ, Trung pháo;v074xoiuxb=Tiên nhân chỉ lộ, Trung pháo;sd607k1087=Tiên nhân chỉ lộ, Khởi mã;27pjn7ow2df=Khởi mã cuộc;nfv513pgna=Khởi mã, tiến Tốt 7;adku6ukh77=Khởi mã, tiến Tốt 3;tklct3o314=Quá cung pháo;5t7h7r5lvn=Quá cung pháo, Trung pháo;26dcb5v41je=Quá cung pháo, Khởi mã;cjwvtnfvc5=Sĩ giác pháo;1bezaqrfs66=Sĩ giác pháo, Trung pháo;1ejstwf86nm=Kim câu pháo/*ENDNAMES*/';
+const BOOK_MAX={1:6,2:12}; // the weak levels leave the book after so many moves (both sides counted)
+let BOOK=null;
+function hash53(s){let a=0xdeadbeef,b=0x41c6ce57; for(let i=0;i<s.length;i++){const c=s.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677);}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909); b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909); return (4294967296*(2097151&b)+(a>>>0)).toString(36);}
+function bookKey(S){ // side: 0 as it is, 1 mirrored, 2 the position is its own mirror image
+  const k=boardKey(S); let m=''; for(let r=0;r<10;r++)for(let c=8;c>=0;c--)m+=k[r*9+c]; m+=k[90];
+  return {k:hash53(k<m?k:m),side:k===m?2:k<m?0:1};
+}
+const mirMove=m=>{const f=m>>7,t=m&127; return ((f-f%9+8-f%9)<<7)|(t-t%9+8-t%9);};
+function bookOpen(){
+  if(BOOK)return BOOK; BOOK={mv:new Map(),name:new Map()};
+  for(const e of BOOK_SRC.split(';')){const [k,...ms]=e.split(','); if(ms.length)BOOK.mv.set(k,ms.map(x=>[fromUci(x.slice(0,4)),+x.slice(4)]));}
+  for(const e of BOOK_NAMES.split(';')){const i=e.indexOf('='); if(i>0)BOOK.name.set(e.slice(0,i),e.slice(i+1));}
+  return BOOK;
+}
+// book moves for the side to move, as [move, points lost]
+function bookMoves(S){
+  const {k,side}=bookKey(S), e=bookOpen().mv.get(k); if(!e)return [];
+  const ok=legal(S.B,S.turn), out=side===1?e.map(([m,d])=>[mirMove(m),d]):side===2?e.flatMap(([m,d])=>{const w=mirMove(m); return w===m?[[m,d]]:[[m,d],[w,d]];}):e;
+  return out.filter(x=>ok.includes(x[0]));
+}
+function bookPick(S,level){
+  if(S.log.length>=(BOOK_MAX[level]||999))return -1;
+  const ms=bookMoves(S).filter(x=>x[1]<=(level>=4?12:25)); if(!ms.length)return -1;
+  const w=ms.map(x=>Math.exp(-x[1]/12)); let x=Math.random()*w.reduce((a,b)=>a+b,0), i=0; while(i<w.length-1&&(x-=w[i])>0)i++; return ms[i][0];
+}
+// name of the opening: the last position of the game that has one
+function openingName(S){
+  const P=[...(S.hist||[]),S], N=bookOpen().name; let name='';
+  if(!P[0].base.startsWith(START_FEN.split(' ')[0]))return '';
+  for(const x of P.slice(0,30)){if(x.log.length>30)break; const n=N.get(bookKey(x).k); if(n)name=n;} return name;
+}
+
 /* ---------- Pikafish (native, talks UCI) ---------- */
 // The app shell gives window.CtNative: start(), send(line), threads(). Engine lines come back through window.__uci([...]),
 // window.__uciExit() is called when the engine process ends by itself.
@@ -672,12 +718,16 @@ function stopThinking(){AI.job=null; if(thinking){engCancel('play'); thinking=fa
 function maybeAI(force){
   if(SU.on||G.over||thinking)return;
   if(!force&&!aiPlays(G.turn))return;
+  // "Đi giùm" asks the engine, not the book
+  const want=cfg.ai==='both'&&!force?600:450, bk=!force&&cfg.book?bookPick(G,cfg.level):-1;
+  if(bk>=0){const job={kind:'book',lines:[]}, S=G; thinking=true; AN.job=null; AI.job=job; render();
+    setTimeout(()=>{if(AI.job!==job||!thinking||G!==S)return; thinking=false; play(bk);},want); return;}
   if(ENG.err){render(); return;}
   thinking=true;
   // "Đi giùm" always plays the best move, whatever the level
   const L=force?{time:LEVELS[cfg.level].time||1500}:{...LEVELS[cfg.level]}, S=G, ply=G.log.length, t0=Date.now(), open=ply<OPEN_PLY;
   if(cfg.time!=='auto'&&L.time)L.time=+cfg.time*1000;
-  const want=cfg.ai==='both'&&!force?600:450, all=legal(G.B,G.turn);
+  const all=legal(G.B,G.turn);
   // the board is redrawn first (thinking is set, so analysis steps aside), then the search starts
   AN.job=null;
   const job={kind:'play',base:G.base,mv:G.mv.slice(),pv:L.pv||(open?4:1),go:L.go||'movetime '+L.time,info:j=>{if(AN.on&&view==null){AN.job=j; anShow();}},
@@ -777,9 +827,9 @@ function renderStatus(){
   $('navNext').disabled=SU.on||view==null;
   const tc=$('turnChip');
   const SWP='<svg class="swap" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
-  if(SU.on)tc.innerHTML=`<i class="${SU.turn}"></i> Sắp quân · ${SIDE[SU.turn]} đi`+SWP;
-  else if(V.over)tc.innerHTML=!V.over.winner?'Hoà':`<i class="${V.over.winner}"></i> ${SIDE[V.over.winner]} thắng`;
-  else tc.innerHTML=`<span class="chip ${V.turn} tk">${HAN[V.turn].k}</span><i class="${V.turn}"></i> ${SIDE[V.turn]} đi`+(live&&thinking?' · máy đang nghĩ…':'')+(live&&!V.over?SWP:'');
+  if(SU.on)setHtml(tc,`<i class="${SU.turn}"></i> Sắp quân · ${SIDE[SU.turn]} đi`+SWP);
+  else if(V.over)setHtml(tc,!V.over.winner?'Hoà':`<i class="${V.over.winner}"></i> ${SIDE[V.over.winner]} thắng`);
+  else setHtml(tc,`<span class="chip ${V.turn} tk">${HAN[V.turn].k}</span><i class="${V.turn}"></i> `+(live&&thinking?'Máy đang nghĩ…':SIDE[V.turn]+' đi'+(live?SWP:'')));
   tc.disabled=!SU.on&&(!live||!!V.over);
   const rv=$('review'); rv.hidden=live||SU.on;
   if(!live)$('reviewTxt').textContent=`Đang xem lại: sau nước thứ ${V.log.length} / ${G.log.length}`;
@@ -789,36 +839,37 @@ function renderStatus(){
   $('navbar').hidden=SU.on; $('setupBar').hidden=!SU.on;
 }
 function renderPlayers(){
-  const box=$('players'); box.innerHTML='';
+  const box=$('players'), rows=[];
   const order=flip?['r','b']:['b','r'];
   for(const col of order){
-    const row=document.createElement('div'), active=!SU.on&&!V.over&&V.turn===col, isAI=aiPlays(col);
-    row.className='prow '+col+(active?' active':'');
+    const active=!SU.on&&!V.over&&V.turn===col, isAI=aiPlays(col);
     const name=cfg.ai==='none'?SIDE[col]:isAI?`Máy · ${SIDE[col]}`:`Bạn · ${SIDE[col]}`;
     let st='',cls='';
     if(V.over&&!SU.on){const w=V.over.winner; st=!w?'Hoà':w===col?'Thắng':'Thua'; cls=w===col?'ok':'';}
-    else if(active&&kingAt(V.B,col)>=0){const chk=inCheck(V.B,col), th=thinking&&isAI&&view==null; st=chk?'Bị chiếu!':(th?'Đang nghĩ…':'Đến lượt'); if(chk){cls='alert'; if(th)st+=' Đang nghĩ…';}}
-    row.innerHTML=`<span class="pdot"></span><span class="pname">${name}</span>`+(st?`<span class="pstate ${cls}">${st}</span>`:'');
-    const caps=document.createElement('span'); caps.className='pcaps'; caps.title=`Quân ${SIDE[col]} bị ăn`;
-    if(!V.cap[col].length)caps.innerHTML='<span class="none">chưa mất quân</span>';
-    ['r','c','h','e','a','p'].forEach(t=>V.cap[col].filter(x=>x===t).forEach(()=>caps.appendChild(chip(col,t))));
-    row.appendChild(caps); box.appendChild(row);
+    else if(active&&kingAt(V.B,col)>=0){const chk=inCheck(V.B,col), th=thinking&&isAI&&view==null; st=chk?'Bị chiếu!':(th?'Đang nghĩ…':'Đến lượt'); cls=chk?'alert':'soft';}
+    const caps=['r','c','h','e','a','p'].map(t=>{const n=V.cap[col].filter(x=>x===t).length; return n?`<span class="chip ${col}" title="${NAME[t]}">${HAN[col][t]}${n>1?`<b>${n}</b>`:''}</span>`:'';}).join('');
+    rows.push(`<div class="prow ${col}${active?' active':''}"><span class="pdot"></span><span class="pname">${name}</span>${st?`<span class="pstate ${cls}">${st}</span>`:''}<span class="pcaps" title="Quân ${SIDE[col]} bị ăn">${caps||'<span class="none">chưa mất quân</span>'}</span></div>`);
   }
+  setHtml(box,rows.join(''));
 }
+// only touch the page when something changed, so animations go on and nothing flickers
+function setHtml(e,h){if(e._h!==h){e._h=h; e.innerHTML=h;}}
 function chip(col,t){const s=document.createElement('span'); s.className='chip '+col; s.textContent=HAN[col][t]; s.title=NAME[t]; return s;}
 function renderLog(){
+  const on=openingName(V); $('opening').textContent=on?'Khai cuộc: '+on:'';
   const tb=$('log'); tb.innerHTML='';
   if(!G.log.length){tb.innerHTML='<tr><td class="empty">Chưa có nước nào.</td></tr>';return;}
   const cur=view==null?-1:V.log.length-1;
   const cell=(e,i)=>{if(!e)return '<td></td>'; let x=`<span class="mv">${e.txt}</span>`; return `<td class="mvc" data-i="${i}">${x}</td>`;};
   for(let i=0;i<G.log.length;i+=2){const c=cur===i||cur===i+1?' class="cur"':''; tb.insertAdjacentHTML('beforeend',`<tr${c}><td class="n">${i/2+1}.</td>${cell(G.log[i],i)}${cell(G.log[i+1],i+1)}</tr>`);}
   const box=tb.closest('.logBox'), row=tb.querySelector('tr.cur');
-  if(row)row.scrollIntoView({block:'nearest'}); else box.scrollTop=box.scrollHeight;
+  if(!row)box.scrollTop=box.scrollHeight; else if(row.offsetTop<box.scrollTop)box.scrollTop=row.offsetTop; else if(row.offsetTop+row.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=row.offsetTop+row.offsetHeight-box.clientHeight;
 }
 $('log').addEventListener('click',e=>{const td=e.target.closest('td.mvc'); if(!td||SU.on)return; goView(+td.dataset.i+1);});
 function logText(){
   let out=`Cờ Tướng · ${new Date().toLocaleDateString('vi-VN')}\n`;
   if(G.hist.length&&G.hist[0].base!==START_FEN)out+=`Thế đầu: ${G.hist[0].base}\n`;
+  const on=openingName(G); if(on)out+=`Khai cuộc: ${on}\n`;
   for(let i=0;i<G.log.length;i+=2)out+=`${i/2+1}. ${G.log[i].txt}${G.log[i+1]?'   '+G.log[i+1].txt:''}\n`;
   if(!G.log.length)out+='Chưa có nước nào.\n';
   if(G.over)out+=`Kết quả: ${G.over.msg}\n`;
@@ -859,16 +910,17 @@ function pvText(pv,S){
 const anLines=()=>AN.job?(AN.job.lines||[]).filter(l=>l&&V.B[l.pv[0]>>7]&&V.B[l.pv[0]>>7].c===V.turn):[];
 function renderAn(){
   const btn=$('anToggle'); btn.textContent=AN.on?'Dừng phân tích':'Bắt đầu phân tích'; btn.className=AN.on?'':'primary';
-  const j=AN.job, ev=$('anEval'), ul=$('anLines'); ul.innerHTML='';
+  const j=AN.job, ev=$('anEval'), ul=$('anLines');
   $('anInfo').textContent=!AN.on||!j?'':j.depth?`${j.end?'Xong, sâu':'Đang tính, sâu'} ${j.depth} nước · ${(j.nps/1e6).toFixed(1)} triệu thế/giây`:'Đang tính…';
-  const say=t=>{ev.innerHTML=`<small>${t}</small>`;};
+  const old=on=>{ev.classList.toggle('old',on); ul.classList.toggle('old',on);}; old(false);
+  const say=t=>{setHtml(ev,`<small>${t}</small>`); setHtml(ul,'');};
   if(ENG.err)return say(ENG.err);
   if(!AN.on)return say('Bấm nút để Pikafish tính 3 nước hay nhất cho thế cờ đang hiện trên bàn.');
   if(SU.on)return say('Sắp quân xong rồi máy mới phân tích.');
   if(V.over)return say('Ván đã kết thúc.');
-  const ls=anLines(); if(!ls.length)return say(ENG.ok?'Đang tính…':'Đang mở engine…');
-  const f=fmtScore(ls[0],V.turn); ev.innerHTML=`${f.short} <small>${f.long}</small>`;
-  ls.slice(0,3).forEach(l=>{const li=document.createElement('li'); li.innerHTML=`<span class="sc">${fmtScore(l,V.turn).short}</span><span class="pv">${pvText(l.pv,V)}</span>`; ul.appendChild(li);});
+  const ls=anLines(); if(!ls.length){if(ul._h)return old(true); return say(ENG.ok?'Đang tính…':'Đang mở engine…');} // keep the last lines, greyed, until the new ones come
+  const f=fmtScore(ls[0],V.turn); setHtml(ev,`${f.short} <small>${f.long}</small>`);
+  setHtml(ul,[0,1,2].map(i=>{const l=ls[i]; return `<li><span class="sc">${l?fmtScore(l,V.turn).short:''}</span><span class="pv">${l?pvText(l.pv,V):''}</span></li>`;}).join(''));
 }
 function setAnalysis(on){AN.on=on; if(!on)anStop(); else setTab('an'); render(true);}
 $('anToggle').onclick=()=>setAnalysis(!AN.on);
@@ -1009,7 +1061,7 @@ function openDrawer(){$('drawer').hidden=false; $('drawerClose').focus();}
 function closeDrawer(){$('drawer').hidden=true;}
 function syncControls(){
   $('aiSel').value=cfg.ai; $('level').value=cfg.level; $('timeSel').value=cfg.time; $('anTime').value=String(cfg.anTime);
-  $('thSel').value=String(cfg.threads); $('sound').value=SND.mode;
+  $('thSel').value=String(cfg.threads); $('bookSel').value=String(cfg.book); $('sound').value=SND.mode;
 }
 function setAI(ai){
   cfg.ai=ai; syncSide(); saveCfg(); syncControls();
@@ -1306,6 +1358,7 @@ $('thSel').onchange=e=>{cfg.threads=+e.target.value; saveCfg(); if(ENG.ok){engRe
 $('overNew').onclick=newGame;
 $('overView').onclick=()=>{overHidden=true; renderStatus();};
 $('undoBtn').onclick=undo;
+$('bookSel').onchange=e=>{cfg.book=+e.target.value; saveCfg();};
 $('sound').onchange=e=>{SND.mode=e.target.value; try{localStorage.setItem('ct-sound',SND.mode);}catch(_){} if(SND.mode==='off'){try{speechSynthesis.cancel();}catch(_){}} else sfx('move',{cap:false,chk:SND.mode==='voice',over:null});};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(!$('scan').hidden){closeScan();return;} if(!$('snap').hidden){closeSnap();return;} if(!$('modal').hidden)closeModal(); else if(!$('drawer').hidden)closeDrawer(); return;}

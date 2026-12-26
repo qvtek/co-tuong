@@ -118,7 +118,8 @@ fn open(dir: &Path, g: u32, gen: &Arc<AtomicU32>, out: &Out) -> std::io::Result<
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        c.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        // CREATE_NO_WINDOW, BELOW_NORMAL_PRIORITY_CLASS so the page stays smooth while the engine uses the cores
+        c.creation_flags(0x0800_0000 | 0x4000);
     }
     let mut p = c.spawn()?;
     let stdout = p.stdout.take().expect("piped");

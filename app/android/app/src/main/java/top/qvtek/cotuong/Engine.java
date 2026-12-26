@@ -26,13 +26,14 @@ class Engine {
         void exit();
     }
 
-    private static final String TAG = "CoTuong", NET = "pikafish.nnue";
+    private static final String TAG = "CoTuong", NET = "pikafish.nnue", NICE = "/system/bin/nice";
     private static final long BATCH_MS = 60;
 
     private final Context ctx;
     private final Listener out;
     private final ScheduledExecutorService io = Executors.newSingleThreadScheduledExecutor();
     private volatile int gen = 0;          // number of the current process; output of older ones is dropped
+    private static volatile boolean niceOk = true; // false once an engine started through nice never said a word
     private volatile boolean paused = false, closed = false;
     private Process proc;                  // io thread only
     private OutputStream in;               // io thread only
@@ -77,7 +78,9 @@ class Engine {
             unpackNet(dir);
             boolean dot = hasDotprod();
             String bin = ctx.getApplicationInfo().nativeLibraryDir + (dot ? "/libpikafish_dot.so" : "/libpikafish.so");
-            Process p = new ProcessBuilder(bin).directory(dir).redirectErrorStream(true).start();
+            // lower priority than the page, so moves stay smooth while the engine uses the cores
+            ProcessBuilder pb = niceOk && new File(NICE).canExecute() ? new ProcessBuilder(NICE, "-n", "5", bin) : new ProcessBuilder(bin);
+            Process p = pb.directory(dir).redirectErrorStream(true).start();
             proc = p;
             in = p.getOutputStream();
             Log.i(TAG, "engine started, dotprod=" + dot);
@@ -109,10 +112,12 @@ class Engine {
     private void read(Process p, int g) {
         final JSONArray[] buf = {new JSONArray()}; // guarded by buf
         final boolean[] timer = {false};
+        boolean spoke = false;
         try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
             String s;
             while ((s = r.readLine()) != null) {
                 if (g != gen) return;
+                spoke = true;
                 if (s.startsWith("info string")) Log.i(TAG, s);
                 boolean now = s.equals("readyok") || s.startsWith("bestmove");
                 if (now) Log.i(TAG, s);
@@ -133,6 +138,7 @@ class Engine {
         }
         synchronized (buf) { flush(buf, g); }
         if (g != gen) return;
+        if (!spoke) niceOk = false;
         int code = -1;
         try { code = p.waitFor(); } catch (InterruptedException ignored) {}
         Log.w(TAG, "engine ended by itself, code " + code);

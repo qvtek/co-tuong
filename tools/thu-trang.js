@@ -20,9 +20,9 @@ const ok=(name,c,x)=>{if(!c)bad++; console.log(c?'ĐẬU':'RỚT',name,x===undef
   const fen=async f=>{await menu('#mPasteFen'); await p.fill('#modalText',f); await p.click('#modalOk'); await p.waitForTimeout(100);};
   const txt=s=>p.textContent(s);
 
-  await move('e3e4'); ok('máy trả nước',await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length===2));
+  await move('e0e1'); ok('nước ngoài sách, engine trả nước',await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length===2)&&sent.some(s=>s.startsWith('go')));
   const g1=await game(); await p.reload(); await p.waitForTimeout(500); const g2=await game();
-  ok('mở lại ván cũ',g2.mv.join()===g1.mv.join()&&(await txt('#log')).includes('B5.1'),g2.mv.join(' '));
+  ok('mở lại ván cũ',g2.mv.join()===g1.mv.join()&&(await txt('#log')).includes('Tg5.1'),g2.mv.join(' '));
 
   await ai('none');
   await fen('4k4/9/R8/9/9/9/9/9/9/3K5 w'); for(const m of ['a7a9','e9e8','a9a8','e8e9','a8a9','e9e8','a9a8','e8e9','a8a9'])await move(m);
@@ -48,15 +48,24 @@ const ok=(name,c,x)=>{if(!c)bad++; console.log(c?'ĐẬU':'RỚT',name,x===undef
   ok('quét bàn cờ từ ảnh',(await game()).base.split(' ')[0]===F.split(' ')[0],note+' '+(await game()).base.split(' ')[0]);
 
   // engine chết giữa lúc nghĩ
-  await p.click('#tbMenu'); await p.selectOption('#level','4'); await p.click('#drawerClose'); await menu('#mNew'); await ai('b');
-  const s0=starts; await move('h2e2'); await wait(()=>document.querySelector('#turnChip').textContent.includes('máy đang nghĩ')); await p.waitForTimeout(300); e.kill('SIGKILL');
+  await p.click('#tbMenu'); await p.selectOption('#level','4'); await p.selectOption('#bookSel','0'); await p.click('#drawerClose'); await menu('#mNew'); await ai('b');
+  const s0=starts; await move('h2e2'); await wait(()=>document.querySelector('#turnChip').textContent.includes('Máy đang nghĩ')); await p.waitForTimeout(300); e.kill('SIGKILL');
   ok('engine chết thì tự mở lại và đi tiếp',await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length===2)&&starts===s0+1,`mở ${starts-s0} lần`);
 
-  await p.click('#tbAn'); ok('phân tích 3 nước',await wait(()=>document.querySelectorAll('#anLines li').length===3)); await p.click('#tbAn');
+  await p.click('#tbAn'); ok('phân tích 3 nước',await wait(()=>[...document.querySelectorAll('#anLines .sc')].filter(e=>e.textContent).length===3)); await p.click('#tbAn');
   sent=[]; await p.click('#tbHint'); await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length>=4);
   ok('đi giùm rồi máy trả nước',(await game()).mv.length>=4,sent.filter(s=>s.startsWith('go')).join(', '));
   await p.click('#undoBtn'); await p.waitForTimeout(100);
   await p.click('#undoBtn'); ok('đi lại',(await game()).mv.length===0);
   await ai('both'); ok('máy tự đánh hai bên',await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length>=4,null,30000)); await ai('none');
+  // sách khai cuộc
+  await p.click('#tbMenu'); await p.selectOption('#bookSel','1'); await p.click('#drawerClose'); await menu('#mNew'); await ai('b'); sent=[]; await move('h2e2');
+  ok('Pháo đầu: máy trả nước theo sách, không hỏi engine',await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length===2,null,3000)&&!sent.some(s=>s.startsWith('go')),(await game()).mv.join(' ')+' | '+await txt('#opening'));
+  ok('hiện tên khai cuộc',/^Khai cuộc: /.test(await txt('#opening')));
+  await fen('rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C4/9/RNBAKABNR b'); await ai('r'); await ai('b'); ok('dán thế đầu ván lệch vẫn đi được',await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length===1,null,8000));
+  // bàn cờ không được nhảy: đo vị trí khi máy tự đánh, có phân tích, từ thế đã mất nhiều quân
+  await fen('2bak4/4a4/2n1b4/p3p3p/2p3p2/9/P3P3P/2N1C4/4A4/2BAK1B1R w'); await p.setViewportSize({width:360,height:780}); await p.click('#tbAn'); await p.waitForTimeout(300);
+  await p.evaluate(()=>{window._pos=new Set(); const f=()=>{const r=document.getElementById('board').getBoundingClientRect(),n=document.getElementById('navbar').getBoundingClientRect(); _pos.add([r.top+scrollY,r.height,n.height].map(Math.round).join('/')); requestAnimationFrame(f);}; f();});
+  await ai('both'); await p.waitForTimeout(9000); await ai('none'); const pos=await p.evaluate(()=>[..._pos]); ok('bàn cờ đứng yên khi đánh',pos.length===1,pos.join(' '));
   e.old=true; e.kill(); await b.close(); fs.unlinkSync(img); console.log(bad?`${bad} mục rớt`:'Đậu hết'); process.exit(bad?1:0);
 })().catch(x=>{console.error(x); process.exit(1);});

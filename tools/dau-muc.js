@@ -1,8 +1,10 @@
 // Cho hai mức khó đánh với nhau, đổi bên sau mỗi ván, dùng đúng LEVELS và pickMove của trang.
 // Thử thông số khác mà chưa sửa trang: MUC='{"4":{"time":300}}'. In cả biên bản: GHI=1.
+// Sách khai cuộc: mặc định cả hai dùng; SACH=4 thì chỉ mức 4 dùng, SACH=0 thì không ai dùng.
 // node tools/dau-muc.js <mức A> <mức B> <số ván> <số ván chạy cùng lúc> <file pikafish> (pikafish.nnue nằm trong engine/)
 const {spawn}=require('child_process'),path=require('path'),fs=require('fs');
 const [a,b,n,par,bin]=[+process.argv[2],+process.argv[3],+process.argv[4]||20,+process.argv[5]||2,path.resolve(process.argv[6])];
+const book=l=>process.env.SACH==null||process.env.SACH.split(',').includes(String(l));
 const load=()=>{delete require.cache[require.resolve('./luat.js')]; return require('./luat.js');}; // mỗi ván một bàn riêng
 function engine(){
   const p=spawn(bin,{cwd:path.join(__dirname,'../engine')}); let buf='',cur=null,ready;
@@ -21,6 +23,7 @@ async function game(i){
   const base=T.G.base;
   while(!T.G.over&&T.G.log.length<400){
     const G=T.G, ply=G.log.length, L=T.LEVELS[side[G.turn]], open=ply<T.OPEN_PLY;
+    const bk=book(side[G.turn])?T.bookPick(G,side[G.turn]):-1; if(bk>=0){T.move(T.toUci(bk)); continue;}
     const j=await E[G.turn].go(L.pv||(open?4:1),`position fen ${base}${G.mv.length?' moves '+G.mv.join(' '):''}`,L.go||'movetime '+L.time);
     j.lines=j.lines.map(l=>l&&{...l,pv:l.pvs.map(T.fromUci)}); T.move(T.toUci(T.pickMove(T.fromUci(j.best),j,L,ply)));
   }
