@@ -14,7 +14,7 @@ App cờ tướng cho Android và Windows, máy đánh bằng engine Pikafish. V
 - `app/android/`: vỏ Android. `Engine.java` lo tiến trình Pikafish, `MainActivity.java` lo WebView và cầu nối.
 - `.github/workflows/app.yml`: đẩy lên `main` hay nhánh `claude/**` là build APK với file Setup, chạy thử trên máy ảo Android (`tools/thu-android.sh`) và máy Windows (`tools/thu-windows.js`). Chỉ `main` mới đưa lên release `app-latest`, và phải có khoá ký trong Secrets. Ghi chú release có dòng `Bản build: N`, app dựa vào đó để báo cập nhật, đừng xoá.
 - `tools/`: sửa trang xong thì chạy `test-luat.js` (luật) và `thu-trang.js <pikafish>` (bấm thử cả trang). Đổi `LEVELS` thì chạy `dau-muc.js` cho hai mức đánh nhau.
-- Sách khai cuộc nằm trong `index.html`, giữa hai dấu `/*BOOK*/`, do `tools/tao-khai-cuoc.js` dựng (hơn 1 tiếng rưỡi nếu làm lại từ đầu với 4 nhân). Tên khai cuộc sửa trong `tools/khai-cuoc.txt`. Đừng sửa tay phần dữ liệu.
+- Sách khai cuộc nằm trong `index.html`, giữa hai dấu `/*BOOK*/`, do `tools/tao-khai-cuoc.js` dựng (khoảng 4 tiếng nếu làm lại từ đầu với 4 nhân). Tên khai cuộc sửa trong `tools/khai-cuoc.txt`. Đừng sửa tay phần dữ liệu.
 - Khung trên và quanh bàn cờ để chiều cao cố định, đừng để chữ làm nó co giãn, bàn cờ sẽ nhảy khi đánh.
 - `app/desktop/`: vỏ Windows bằng Tauri. `src/engine.rs` lo tiến trình Pikafish, `src/main.rs` lo cửa sổ và `CtNative`. File Setup chỉ đóng gói trong GitHub Actions.
 
