@@ -62,6 +62,12 @@ const ok=(name,c,x)=>{if(!c)bad++; console.log(c?'ĐẬU':'RỚT',name,x===undef
   await p.click('#tbMenu'); await p.selectOption('#bookSel','1'); await p.click('#drawerClose'); await menu('#mNew'); await ai('b'); sent=[]; await move('h2e2');
   ok('Pháo đầu: máy trả nước theo sách, không hỏi engine',await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length===2,null,3000)&&!sent.some(s=>s.startsWith('go')),(await game()).mv.join(' ')+' | '+await txt('#opening'));
   ok('hiện tên khai cuộc',/^Khai cuộc: /.test(await txt('#opening')));
+  // tab Khai cuộc: bấm một hàng là đi nước đó
+  await ai('none'); await menu('#mNew'); await p.click('#tabBtnBook'); const row=()=>p.evaluate(()=>[...document.querySelectorAll('.bookRow')].map(b=>b.innerText.replace(/\s+/g,' ')));
+  const r0=await row(); ok('tab khai cuộc: thế đầu ván',r0.length>=5&&/^P2-5 Pháo đầu/.test(r0[0]),r0.join(' | '));
+  await p.click('.bookRow'); await p.waitForTimeout(100); const r1=await row(); ok('tab khai cuộc: bấm hàng thì đi',(await game()).mv.join()==='h2e2'&&r1.length>1&&await txt('#bookName')==='Pháo đầu',r1.join(' | '));
+  await p.click('#navPrev'); await p.click('.bookRow'); ok('tab khai cuộc: đang xem lại thì không đi',(await game()).mv.length===1&&/Chỉ đi được/.test(await txt('#toast'))); await p.click('#navNext');
+  await fen('4k4/9/9/9/9/9/9/9/4R4/4K4 b'); ok('tab khai cuộc: thế ngoài sách',/không có trong sách/.test(await txt('#bookBox')));
   await fen('rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C4/9/RNBAKABNR b'); await ai('r'); await ai('b'); ok('dán thế đầu ván lệch vẫn đi được',await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length===1,null,8000));
   // bàn cờ không được nhảy: đo vị trí khi máy tự đánh, có phân tích, từ thế đã mất nhiều quân
   await fen('2bak4/4a4/2n1b4/p3p3p/2p3p2/9/P3P3P/2N1C4/4A4/2BAK1B1R w'); await p.setViewportSize({width:360,height:780}); await p.click('#tbAn'); await p.waitForTimeout(300);
