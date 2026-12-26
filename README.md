@@ -28,6 +28,7 @@ Có bản mới thì lúc mở app sẽ hiện thông báo, bấm vào tải v�
 ## Có gì
 
 - 5 mức: Dễ, Vừa, Khó, Cao thủ, Đại sư. Hai mức cao chỉnh được thời gian máy nghĩ
+- Sách khai cuộc hơn 9000 thế, có tên từng khai cuộc: Bình phong mã, Phản cung mã, Thuận pháo, Phi tượng, Tiên nhân chỉ lộ... Muốn máy tự nghĩ từ đầu thì tắt trong menu
 - Bạn cầm Đỏ hay Đen, máy tự đánh cả hai bên, hoặc hai người chơi chung máy
 - Phân tích 3 nước hay nhất, có điểm và mũi tên trên bàn. Bí thì cho máy đi giùm một nước
 - Đi lại, xem lại từng nước, đi tiếp từ một nước cũ

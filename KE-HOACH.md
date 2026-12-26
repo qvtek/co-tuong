@@ -80,6 +80,12 @@ Xong khi: cài được bằng file Setup, máy trả nước, đóng app không
 
 Đã thử trên máy Windows của GitHub Actions (`tools/thu-windows.js`): cài bằng Setup vào thư mục có dấu, máy trả nước, engine chết thì mở lại, cài đè còn ván cũ, đóng app hay app bị tắt ngang thì engine tắt. Chưa thử: máy thật, app chạy với bản SSE4.1 (engine SSE4.1 chạy riêng thì được), giọng đọc.
 
+## Bước 6. Anh Quyên góp ý sau khi đánh thử (26/12/2026)
+
+- [x] Giao diện giựt khi đánh: bàn cờ nhảy 25 px gần như mỗi nước do khung tên và thanh nút đổi chiều cao. Đã cho cao cố định, engine chạy ưu tiên thấp hơn giao diện.
+- [x] Sách khai cuộc: hơn 9000 thế, có tên khai cuộc, tắt mở được trong menu.
+- [ ] Anh Quyên thử lại trên điện thoại: hết giựt chưa, khai cuộc ưng chưa.
+
 ## Để sau
 
 Chấp quân, nhập biên bản có sẵn, chỉ ra nước đi dở sau ván, Pikafish cho cờ úp (repo cờ úp phải đổi luật giấy phép trước).
