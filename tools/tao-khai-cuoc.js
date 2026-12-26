@@ -1,11 +1,12 @@
 // Dựng sách khai cuộc bằng Pikafish rồi ghi vào app/web/index.html. Bắt đầu từ các thế có tên trong khai-cuoc.txt,
 // thế nào hay gặp thì đào trước; mỗi thế hỏi engine các nước tốt nhất, xong tính ngược từ ngọn về gốc.
-// Hai lượt: lượt rộng để đối thủ đi lạ vẫn có bài, lượt sâu đào theo những nước máy hay chọn.
+// Ba lượt: lượt rộng để đối thủ đi lạ vẫn có bài, lượt sâu đào theo những nước máy hay chọn,
+// lượt đường dài đi tiếp từ mỗi thế có tên theo nước hay nhất và nước nhì cho tới nước LONG.
 // node tools/tao-khai-cuoc.js <file pikafish> <file nhớ .json> <số thế lượt rộng> <tổng số thế sau lượt sâu> <ms mỗi thế> [số engine]
 // Kết quả engine nằm trong file nhớ, dừng giữa chừng chạy lại vẫn tiếp được.
 const {spawn}=require('child_process'),fs=require('fs'),path=require('path'), T=require('./luat.js');
 const [bin,file,N,DEEPN,MS,PAR]=[path.resolve(process.argv[2]),path.resolve(process.argv[3]),+process.argv[4],+process.argv[5],+process.argv[6],+process.argv[7]||4];
-const PV=6, WIDE=60, DEEP=30, page=path.join(__dirname,'../app/web/index.html');
+const PV=6, WIDE=60, DEEP=30, LONG=24, page=path.join(__dirname,'../app/web/index.html');
 const mir=u=>T.toUci(T.mirMove(T.fromUci(u)));
 const at=ms=>{T.load(T.START_FEN); for(const m of ms)T.move(m); return T.bookKey(T.G);};
 // nước ghi trong sách theo chiều "chuẩn" của thế cờ
@@ -45,6 +46,13 @@ const order=[];
       db[x.k]={n:x.ms.length,m}; busy--; if(++done%200===0){fs.writeFileSync(file,JSON.stringify(db)); console.log(`${all.size} thế, sâu ${x.ms.length}, ${Math.round((Date.now()-t0)/1000)} giây`);}}
     spread(x.k,x.ms,x.side,x.p); if(!all.has(x.k)){all.add(x.k); order.push(x);}}}));
   console.log(`${deep?'Lượt sâu':'Lượt rộng'} xong: ${all.size} thế, hỏi engine ${done}, ${Math.round((Date.now()-t0)/1000)} giây`);}
+  const long=lines.flatMap(l=>{const ms=l.slice(l.indexOf(':')+1).trim().split(/\s+/); return [[ms,0],[ms,1]];});
+  await Promise.all(E.map(async e=>{for(let j; j=long.shift();){let [ms,alt]=j; const seen=new Set();
+    while(ms.length<LONG){const a=at(ms); if(T.G.over||seen.has(a.k))break; seen.add(a.k);
+      if(!db[a.k]){const m={}; for(const [u,s] of await e.go(ms,PV,MS)){const c=canon(a.side,u); if(m[c]==null||s>m[c])m[c]=s;} db[a.k]={n:ms.length,m}; if(++done%200===0){fs.writeFileSync(file,JSON.stringify(db)); console.log(`đường dài, còn ${long.length}, ${Math.round((Date.now()-t0)/1000)} giây`);}}
+      if(!all.has(a.k)){all.add(a.k); order.push({k:a.k,side:a.side,ms});}
+      const c=Object.entries(db[a.k].m).sort((x,y)=>y[1]-x[1]); if(!c.length)break; const u=alt&&c[1]&&c[0][1]-c[1][1]<=12?c[1][0]:c[0][0]; alt=0; ms=[...ms,a.side===1?mir(u):u];}}}));
+  console.log(`Lượt đường dài xong: ${all.size} thế, hỏi engine ${done}, ${Math.round((Date.now()-t0)/1000)} giây`);
   E.forEach(e=>e.quit()); fs.writeFileSync(file,JSON.stringify(db));
 
   // tính ngược: điểm một nước = âm điểm thế sau nó nếu thế đó có trong sách
