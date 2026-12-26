@@ -1,17 +1,19 @@
 // Dựng sách khai cuộc bằng Pikafish rồi ghi vào app/web/index.html. Bắt đầu từ các thế có tên trong khai-cuoc.txt,
 // thế nào hay gặp thì đào trước; mỗi thế hỏi engine các nước tốt nhất, xong tính ngược từ ngọn về gốc.
-// node tools/tao-khai-cuoc.js <file pikafish> <file nhớ .json> <số thế> <ms mỗi thế> [số engine]   (dừng giữa chừng chạy lại vẫn tiếp được)
+// Hai lượt: lượt rộng để đối thủ đi lạ vẫn có bài, lượt sâu đào theo những nước máy hay chọn.
+// node tools/tao-khai-cuoc.js <file pikafish> <file nhớ .json> <số thế lượt rộng> <số thế hỏi thêm lượt sâu> <ms mỗi thế> [số engine]
+// Kết quả engine nằm trong file nhớ, dừng giữa chừng chạy lại vẫn tiếp được.
 const {spawn}=require('child_process'),fs=require('fs'),path=require('path'), T=require('./luat.js');
-const [bin,file,N,MS,PAR]=[path.resolve(process.argv[2]),path.resolve(process.argv[3]),+process.argv[4],+process.argv[5],+process.argv[6]||4];
-const PV=6, WIDE=60, DEEP=26, page=path.join(__dirname,'../app/web/index.html');
+const [bin,file,N,DEEPN,MS,PAR]=[path.resolve(process.argv[2]),path.resolve(process.argv[3]),+process.argv[4],+process.argv[5],+process.argv[6],+process.argv[7]||4];
+const PV=6, WIDE=60, DEEP=30, page=path.join(__dirname,'../app/web/index.html');
 const mir=u=>T.toUci(T.mirMove(T.fromUci(u)));
 const at=ms=>{T.load(T.START_FEN); for(const m of ms)T.move(m); return T.bookKey(T.G);};
 // nước ghi trong sách theo chiều "chuẩn" của thế cờ
 const canon=(side,u)=>side===1?mir(u):side===2&&mir(u)<u?mir(u):u;
 
-const names={}, trunk={}, lines=fs.readFileSync(path.join(__dirname,'khai-cuoc.txt'),'utf8').split('\n').filter(l=>l.trim()&&l[0]!=='#');
+const names={}, trunk={}, main=new Set(), lines=fs.readFileSync(path.join(__dirname,'khai-cuoc.txt'),'utf8').split('\n').filter(l=>l.trim()&&l[0]!=='#');
 for(const l of lines){const i=l.indexOf(':'), ms=l.slice(i+1).trim().split(/\s+/); let k;
-  try{ms.forEach((m,j)=>{const a=at(ms.slice(0,j)); (trunk[a.k]=trunk[a.k]||new Set()).add(canon(a.side,m));}); k=at(ms).k;}catch(e){throw new Error(l+' -> '+e.message);}
+  try{ms.forEach((m,j)=>{const a=at(ms.slice(0,j)); main.add(a.k); (trunk[a.k]=trunk[a.k]||new Set()).add(canon(a.side,m));}); k=at(ms).k; main.add(k);}catch(e){throw new Error(l+' -> '+e.message);}
   if(!names[k])names[k]=l.slice(0,i).trim();}
 
 function engine(){
@@ -26,31 +28,32 @@ function engine(){
 const order=[];
 (async()=>{
   const db=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{}; // khoá -> {n: số nước đã đi, m: {nước: điểm}}
-  const pend=new Map(), used=new Set(), t0=Date.now(); let done=0;
+  const all=new Set(), t0=Date.now(); let done=0, pend, used, deep;
   // chia xác suất gặp cho các nước con
   function spread(k,ms,side,p){const e=db[k]; if(ms.length>=DEEP)return;
     const best=Math.max(...Object.values(e.m)), tr=trunk[k]||new Set();
-    const c=Object.entries(e.m).filter(([u,s])=>best-s<=WIDE||tr.has(u)).map(([u,s])=>[u,Math.max(Math.exp((s-best)/20),tr.has(u)?.3:0)]), sum=c.reduce((a,x)=>a+x[1],0);
-    for(const [u,w] of c){const n=[...ms,side===1?mir(u):u], a=at(n); if(used.has(a.k)||T.G.over)continue; const q=pend.get(a.k); if(q)q.p+=p*w/sum; else pend.set(a.k,{k:a.k,side:a.side,ms:n,p:p*w/sum});}}
-  const a=at([]); pend.set(a.k,{k:a.k,side:a.side,ms:[],p:1});
-  const take=()=>{let b=null; for(const x of pend.values())if(!b||x.p>b.p)b=x; if(b){pend.delete(b.k); used.add(b.k);} return b;};
+    const c=Object.entries(e.m).filter(([u,s])=>best-s<=WIDE||tr.has(u)).map(([u,s])=>[u,Math.max(Math.exp((s-best)/(!deep?20:ms.length<6?8:4)),tr.has(u)?(ms.length<6?.3:.15):0)]).sort((x,y)=>y[1]-x[1]).filter((x,i)=>!deep||ms.length<4||i<4||tr.has(x[0])), sum=c.reduce((a,x)=>a+x[1],0);
+    for(const [u,w] of c){const n=[...ms,side===1?mir(u):u], a=at(n); if(used.has(a.k)||T.G.over)continue; const q=pend.get(a.k); const pr=p*w/sum; if(q)q.p+=pr; else pend.set(a.k,{k:a.k,side:a.side,ms:n,p:pr,main:main.has(a.k)});}}
+  const take=()=>{let b=null; for(const x of pend.values())if(!b||(x.main?1:0)>(b.main?1:0)||(x.main===b.main&&x.p>b.p))b=x; if(b){pend.delete(b.k); used.add(b.k);} return b;};
   let busy=0; const E=Array.from({length:PAR},engine); await Promise.all(E.map(e=>e.ok));
-  await Promise.all(E.map(async e=>{while(used.size<N){const x=take(); if(!x){if(!busy)break; await new Promise(r=>setTimeout(r,50)); continue;}
+  for(deep of [false,true]){pend=new Map(); used=new Set(); const a=at([]), d0=done; pend.set(a.k,{k:a.k,side:a.side,ms:[],p:1,main:true});
+  await Promise.all(E.map(async e=>{while(deep?done-d0<DEEPN:used.size<N){const x=take(); if(!x){if(!busy)break; await new Promise(r=>setTimeout(r,50)); continue;}
     if(!db[x.k]){busy++; const m={}, put=l=>{for(const [u,s] of l){const c=canon(x.side,u); if(m[c]==null||s>m[c])m[c]=s;}};
       put(await e.go(x.ms,x.side===2?PV*2:PV,x.side===2?MS*2:MS)); const miss=[...(trunk[x.k]||[])].filter(u=>m[u]==null).map(u=>x.side===1?mir(u):u);
       for(const u of miss)put(await e.go(x.ms,1,Math.ceil(MS/3),[u]));
-      db[x.k]={n:x.ms.length,m}; busy--; if(++done%200===0){fs.writeFileSync(file,JSON.stringify(db)); console.log(`${used.size} thế, sâu ${x.ms.length}, ${Math.round((Date.now()-t0)/1000)} giây`);}}
-    spread(x.k,x.ms,x.side,x.p); order.push(x);}}));
+      db[x.k]={n:x.ms.length,m}; busy--; if(++done%200===0){fs.writeFileSync(file,JSON.stringify(db)); console.log(`${all.size} thế, sâu ${x.ms.length}, ${Math.round((Date.now()-t0)/1000)} giây`);}}
+    spread(x.k,x.ms,x.side,x.p); if(!all.has(x.k)){all.add(x.k); order.push(x);}}}));
+  console.log(`${deep?'Lượt sâu':'Lượt rộng'} xong: ${all.size} thế, hỏi engine ${done}, ${Math.round((Date.now()-t0)/1000)} giây`);}
   E.forEach(e=>e.quit()); fs.writeFileSync(file,JSON.stringify(db));
 
   // tính ngược: điểm một nước = âm điểm thế sau nó nếu thế đó có trong sách
-  const kids=new Map(); for(const x of order)for(const u of Object.keys(db[x.k].m)){let k=null; try{k=at([...x.ms,x.side===1?mir(u):u]).k;}catch(e){} if(k&&used.has(k)){let o=kids.get(x.k); if(!o)kids.set(x.k,o={}); o[u]=k;}}
+  const kids=new Map(); for(const x of order)for(const u of Object.keys(db[x.k].m)){let k=null; try{k=at([...x.ms,x.side===1?mir(u):u]).k;}catch(e){} if(k&&all.has(k)){let o=kids.get(x.k); if(!o)kids.set(x.k,o={}); o[u]=k;}}
   const val={}; for(const x of order)val[x.k]=Math.max(...Object.values(db[x.k].m));
   const score=(k,u)=>{const c=kids.get(k); return c&&c[u]?-val[c[u]]:db[k].m[u];};
   const byDeep=order.slice().sort((x,y)=>y.ms.length-x.ms.length); for(let i=0;i<4;i++)for(const x of byDeep)val[x.k]=Math.max(...Object.keys(db[x.k].m).map(u=>score(x.k,u)));
   let nm=0; const out=byDeep.reverse().map(x=>{const ms=Object.keys(db[x.k].m).map(u=>[u,Math.round(val[x.k]-score(x.k,u))]).filter(m=>m[1]<=25).sort((a,b)=>a[1]-b[1]); nm+=ms.length; return x.k+','+ms.map(m=>m[0]+m[1]).join(',');});
   let h=fs.readFileSync(page,'utf8'); const put=(a,b,s)=>{const i=h.indexOf(a)+a.length,j=h.indexOf(b); if(j<i)throw new Error('không thấy '+a); h=h.slice(0,i)+s+h.slice(j);};
-  put('/*BOOK*/','/*ENDBOOK*/',out.join(';')); put('/*NAMES*/','/*ENDNAMES*/',Object.entries(names).map(([k,n])=>k+'='+n).join(';')); fs.writeFileSync(page,h);
+  put('/*BOOK*/','/*ENDBOOK*/',"'"+out.join(';')+"'"); put('/*NAMES*/','/*ENDNAMES*/',"'"+Object.entries(names).map(([k,n])=>k+'='+n).join(';')+"'"); fs.writeFileSync(page,h);
   console.log(`Xong: ${out.length} thế, ${nm} nước, ${(out.join(';').length/1024).toFixed(0)} KB`);
-  for(const l of lines){const i=l.indexOf(':'), ms=l.slice(i+1).trim().split(/\s+/); let w=[]; ms.forEach((m,j)=>{const a=at(ms.slice(0,j)); if(!used.has(a.k)){w.push('ngoài sách từ nước '+(j+1)); return;} const d=val[a.k]-score(a.k,canon(a.side,m)); if(d>12)w.push(`${m} kém ${Math.round(d)}`);}); console.log('  '+l.slice(0,i)+(w.length?': '+[...new Set(w)].slice(0,3).join(', '):': ổn'));}
+  for(const l of lines){const i=l.indexOf(':'), ms=l.slice(i+1).trim().split(/\s+/); let w=[]; ms.forEach((m,j)=>{const a=at(ms.slice(0,j)); if(!all.has(a.k)){w.push('ngoài sách từ nước '+(j+1)); return;} const d=val[a.k]-score(a.k,canon(a.side,m)); if(d>12)w.push(`${m} kém ${Math.round(d)}`);}); console.log('  '+l.slice(0,i)+(w.length?': '+[...new Set(w)].slice(0,3).join(', '):': ổn'));}
 })();
