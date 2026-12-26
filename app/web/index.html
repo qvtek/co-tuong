@@ -953,7 +953,7 @@ function renderBook(){
   const ms=side===2?e.map(([m,d])=>[(m>>7)%9<4?mirMove(m):m,d]):bookMoves(V), B=V.B.slice();
   setHtml(box,ms.map(([m,d])=>{
     const mv=notate(m,V.turn,V.B), u=mk(B,m), n=BOOK.name.get(bookKey({B,turn:opp(V.turn)}).k); um(B,u);
-    const nm=!n||n===on?'':on&&n.startsWith(on+', ')?n.slice(on.length+2):n; // the opening this move leads to, without what the heading says already
+    const nm=!n||n===on?'':on&&/^,? /.test(n.slice(on.length))&&n.startsWith(on)?n.slice(on.length).replace(/^,? (.)/,(_,c)=>c.toUpperCase()):n; // the opening this move leads to, without what the heading says already
     return `<button type="button" class="bookRow" data-m="${m}"><span class="mv">${mv}</span><small>${[nm,d<1?'hay nhất':nm?'':`kém ${(d/100).toFixed(2)}`].filter(Boolean).join(' · ')}</small><span class="bar"><i style="width:${100-d*3}%"></i></span><span class="pct">${fmtScore({cp:e.v-d,mate:null},V.turn).short}</span></button>`;}).join(''));
 }
 $('bookBox').addEventListener('click',ev=>{
