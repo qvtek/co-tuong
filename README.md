@@ -29,6 +29,9 @@ Có bản mới thì lúc mở app sẽ hiện thông báo, bấm vào tải v�
 
 - 5 mức: Dễ, Vừa, Khó, Cao thủ, Đại sư. Hai mức cao chỉnh được thời gian máy nghĩ
 - Sách khai cuộc hơn 33 nghìn thế, có tên từng khai cuộc: Bình phong mã, Phản cung mã, Thuận pháo, Phi tượng, Tiên nhân chỉ lộ... Muốn máy tự nghĩ từ đầu thì tắt trong menu
+- Chỉ nước đi dở: đánh xong máy chấm lại cả ván, chỉ nước hớ và nước nên đi
+- Chấp quân: Mã, Pháo, Xe, 2 Mã, 2 Pháo, Xe và Mã, 2 Xe
+- Nhập biên bản có sẵn: P2-5 M8.7, Pháo 2 bình 5, 炮二平五, C2=5 đều đọc được
 - Tab Khai cuộc: xem các nước trong sách cho thế cờ trên bàn, có điểm và tên, bấm vào là đi
 - Bạn cầm Đỏ hay Đen, máy tự đánh cả hai bên, hoặc hai người chơi chung máy
 - Phân tích 3 nước hay nhất, có điểm và mũi tên trên bàn. Bí thì cho máy đi giùm một nước

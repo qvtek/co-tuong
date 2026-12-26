@@ -87,7 +87,11 @@ Xong khi: cài được bằng file Setup, máy trả nước, đóng app không
 - [x] Anh Quyên cài thử bản 19: cài được, hết giựt (26/12/2026). Chưa nói riêng về khai cuộc và bản Windows.
 - [x] Tab Khai cuộc như cờ úp: nước trong sách, điểm, tên khai cuộc, bấm vào là đi.
 - [x] File Setup Windows ghi đúng số bản (1.0.N) thay vì 1.0.0.
+- [x] Quét: canh giữa từng quân, có mẫu chữ lệ thư, bỏ hoa văn góc khung.
+- [x] Chỉ nước đi dở sau ván, bấm vào là thấy mũi tên nước đã đi và nước nên đi.
+- [x] Chấp quân, máy chấp hoặc bạn chấp.
+- [x] Nhập biên bản: kiểu của app, viết chữ, chữ Hán, WXF, uci.
 
 ## Để sau
 
-Chấp quân, nhập biên bản có sẵn, chỉ ra nước đi dở sau ván, Pikafish cho cờ úp (repo cờ úp phải đổi luật giấy phép trước).
+Pikafish cho cờ úp (làm bên repo cờ úp, phải đổi giấy phép bên đó trước).

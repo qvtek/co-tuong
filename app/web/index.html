@@ -108,6 +108,12 @@ table.log{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeri
 .log td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .log td.n{color:var(--muted);width:28px;text-align:right}
 .log .mv{font-weight:700}
+.log .bad{margin-left:6px;font-weight:700;font-size:12px;color:var(--sel)} .log .bad.x{color:var(--accent)}
+#rvBox{display:grid;gap:6px}
+.rvRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;text-align:left;width:100%;padding:8px 10px}
+.rvRow b{font-weight:800} .rvRow .k{font-weight:700;color:var(--sel)} .rvRow.x .k{color:var(--accent)} .rvRow .d{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rvRow small{grid-column:1/-1;font-weight:500;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rvRow.on{border-color:var(--ok)}
 .log .empty{color:var(--muted);padding:10px;font-size:13px}
 
 /* board */
@@ -128,7 +134,8 @@ table.log{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeri
 .tdot{fill:var(--ok);opacity:.85}
 .tcap{fill:none;stroke:var(--ok);stroke-width:3;stroke-dasharray:6 4}
 @media (prefers-reduced-motion:reduce){.pc{transition:none}}
-.arrow{stroke:var(--ok);stroke-width:9;stroke-linecap:round;opacity:.72;fill:none} .arrowHead{fill:var(--ok)}
+.arrow{stroke:var(--ok);stroke-width:9;stroke-linecap:round;opacity:.72;fill:none} .arrowHead{fill:var(--ok)} .arrowHead.bad{fill:var(--accent)}
+.arrow.bad{stroke:var(--accent);opacity:.6;stroke-width:6}
 .arrow.alt{stroke:var(--sel);opacity:.5;stroke-width:6}
 
 /* toolbar, nav */
@@ -296,8 +303,8 @@ body.desk{overflow:hidden}
         <input type="file" id="scanCam" accept="image/*" capture="environment" hidden><input type="file" id="scanFile" accept="image/*" hidden>
       </nav>
       <div class="players" id="players" aria-live="polite"></div>
-      <div class="boardBox"><div class="toast" id="toast" hidden></div><div class="picker" id="over" hidden><div class="pickCard" role="dialog" aria-labelledby="overTitle"><h3 id="overTitle"></h3><p id="overSub"></p><div class="overBtns"><button class="primary" id="overNew">Ván mới</button><button id="overView">Xem bàn cờ</button></div></div></div><svg id="board" viewBox="0 0 560 620" role="img" aria-label="Bàn cờ tướng">
-      <defs><marker id="arrowHead" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowHead"/></marker></defs>
+      <div class="boardBox"><div class="toast" id="toast" hidden></div><div class="picker" id="over" hidden><div class="pickCard" role="dialog" aria-labelledby="overTitle"><h3 id="overTitle"></h3><p id="overSub"></p><div class="overBtns"><button class="primary" id="overNew">Ván mới</button><button id="overRv">Chỉ nước dở</button><button id="overView">Xem bàn cờ</button></div></div></div><svg id="board" viewBox="0 0 560 620" role="img" aria-label="Bàn cờ tướng">
+      <defs><marker id="arrowHead" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowHead"/></marker><marker id="arrowBad" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrowHead bad"/></marker></defs>
       <g id="grid"></g><g id="marks"></g><g id="pieces"></g><g id="targets"></g><g id="arrows"></g>
     </svg></div>
       <div class="navbar" id="navbar">
@@ -337,6 +344,8 @@ body.desk{overflow:hidden}
       </div>
       <div class="tabPane" id="paneLog" role="tabpanel" hidden>
         <p class="opening" id="opening"></p>
+        <div class="btns"><button type="button" id="rvBtn">Chỉ nước đi dở</button></div>
+        <div id="rvBox" hidden></div>
         <div class="logBox"><table class="log"><tbody id="log"></tbody></table></div>
         <div class="btns"><button type="button" id="copyLog"><svg viewBox="0 0 24 24" aria-hidden="true" ><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Chép biên bản</span></button></div>
       </div>
@@ -355,6 +364,7 @@ body.desk{overflow:hidden}
       <button type="button" id="mCopyFen"><svg viewBox="0 0 24 24" aria-hidden="true" ><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Chép FEN</span></button>
       <button type="button" id="mPasteFen"><svg viewBox="0 0 24 24" aria-hidden="true" ><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h4"/></svg><span>Dán FEN</span></button>
       <button type="button" id="mCopyLog"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></svg><span>Chép biên bản</span></button>
+      <button type="button" id="mPasteLog"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M5 4h14v16H5zM12 8v8M9 13l3 3 3-3"/></svg><span>Nhập biên bản</span></button>
     </div>
     <div class="controls">
       <div class="field"><label for="aiSel">Máy cầm</label><select id="aiSel"><option value="b">Đen (bạn cầm Đỏ)</option><option value="r">Đỏ (bạn cầm Đen)</option><option value="both">Cả hai bên, máy tự đánh</option><option value="none">Không, hai người chơi</option></select></div>
@@ -363,6 +373,8 @@ body.desk{overflow:hidden}
       <div class="field"><label for="anTime">Thời gian phân tích</label><select id="anTime"><option value="5">5 giây</option><option value="10">10 giây</option><option value="30">30 giây</option><option value="0">Tới khi bấm dừng</option></select></div>
       <div class="field"><label for="thSel">Số luồng CPU</label><select id="thSel"></select></div>
       <div class="field"><label for="bookSel">Khai cuộc</label><select id="bookSel"><option value="1">Đi theo sách</option><option value="0">Máy tự nghĩ</option></select></div>
+      <div class="field"><label for="hcSel">Chấp quân</label><select id="hcSel"><option value="">Không chấp</option><option value="h">Chấp 1 Mã</option><option value="c">Chấp 1 Pháo</option><option value="r">Chấp 1 Xe</option><option value="hh">Chấp 2 Mã</option><option value="cc">Chấp 2 Pháo</option><option value="rh">Chấp Xe và Mã</option><option value="rr">Chấp 2 Xe</option></select></div>
+      <div class="field"><label for="hcBy">Bên chấp</label><select id="hcBy"><option value="m">Máy chấp bạn</option><option value="y">Bạn chấp máy</option></select></div>
       <div class="field"><label for="sound">Âm thanh</label><select id="sound"><option value="voice">Bật, có giọng đọc</option><option value="fx">Chỉ tiếng quân</option><option value="off">Tắt</option></select></div>
     </div>
     <p class="note" id="engInfo"></p>
@@ -551,23 +563,27 @@ document.addEventListener('touchend',unlockAudio,{passive:true});
 /* ---------- game state ---------- */
 const $=id=>document.getElementById(id);
 let G, V=null, sel=-1, selMoves=[], thinking=false, flip=false, view=null;
-const cfg={ai:'b',side:'r',level:3,time:'auto',anTime:10,threads:0,book:1};
+const cfg={ai:'b',side:'r',level:3,time:'auto',anTime:10,threads:0,book:1,hc:'',hcBy:'m'};
 let uid=1;
 const aiPlays=col=>cfg.ai==='both'||cfg.ai===col;
 const oneAI=()=>cfg.ai==='r'||cfg.ai==='b';
 function syncSide(){cfg.side=cfg.ai==='r'?'b':'r';}
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-function saveCfg(){const {ai,level,time,anTime,threads,book}=cfg; store.set('ct-cfg',{ai,level,time,anTime,threads,book});}
+function saveCfg(){const {ai,level,time,anTime,threads,book,hc,hcBy}=cfg; store.set('ct-cfg',{ai,level,time,anTime,threads,book,hc,hcBy});}
 function loadCfg(){
   const o=store.get('ct-cfg');
   if(o){if(['r','b','both','none'].includes(o.ai))cfg.ai=o.ai; if(LEVELS[o.level])cfg.level=o.level;
-    if(o.time)cfg.time=String(o.time); if(o.anTime!=null)cfg.anTime=+o.anTime; if(o.threads>=0)cfg.threads=+o.threads; if(o.book===0)cfg.book=0;}
+    if(o.time)cfg.time=String(o.time); if(o.anTime!=null)cfg.anTime=+o.anTime; if(o.threads>=0)cfg.threads=+o.threads; if(o.book===0)cfg.book=0; if(HC[o.hc])cfg.hc=o.hc; if(o.hcBy==='y')cfg.hcBy='y';}
   syncSide();
 }
 const BACK=['r','h','e','a','k','a','e','h','r'];
 const SLOT={r:{},b:{}}; // starting squares of each side
 for(const col of['r','b']){const br=col==='r'?9:0,cr=col==='r'?7:2,pr=col==='r'?6:3;
   BACK.forEach((t,c)=>{SLOT[col][br*9+c]=t;}); SLOT[col][cr*9+1]='c'; SLOT[col][cr*9+7]='c'; [0,2,4,6,8].forEach(c=>{SLOT[col][pr*9+c]='p';});}
+// Handicap: columns (seen from the giver's left) of the back row, 'c' for cannons, that the stronger side gives up.
+const HC={h:{h:[1]},c:{c:[1]},r:{r:[0]},hh:{h:[1,7]},cc:{c:[1,7]},rh:{r:[0],h:[1]},rr:{r:[0,8]}};
+const hcSide=()=>{const me=oneAI()?cfg.side:'r'; return cfg.hcBy==='y'?me:opp(me);}; // two players or two computers: 'y' is Red, 'm' is Black
+function handicapBoard(){const B=startBoard(), col=hcSide(); for(const [t,cs] of Object.entries(HC[cfg.hc]))for(const c of cs){const r=t==='c'?2:0; B[col==='r'?(9-r)*9+c:r*9+8-c]=null;} return B;}
 const kingStart=col=>col==='r'?85:4;
 const mkp=(c,t)=>({id:uid++,c,t});
 const SU={on:false,B:null,turn:'r',tool:{c:'r',t:'k'}};
@@ -577,7 +593,7 @@ function startBoard(){const B=new Array(90).fill(null); for(const col of['r','b'
 function newGame(){
   overHidden=false; view=null; if(SU.on)endSetup(false);
   stopThinking(); engNewGame();
-  G=freshState(startBoard(),'r');
+  G=HC[cfg.hc]?buildState(handicapBoard(),'r').S:freshState(startBoard(),'r');
   sel=-1; selMoves=[]; flip=cfg.ai==='r';
   render(true); saveGame(); maybeAI();
 }
@@ -740,7 +756,7 @@ function maybeAI(force){
   if(bk>=0){const job={kind:'book',lines:[]}, S=G; thinking=true; AN.job=null; AI.job=job; render();
     setTimeout(()=>{if(AI.job!==job||!thinking||G!==S)return; thinking=false; play(bk);},want); return;}
   if(ENG.err){render(); return;}
-  thinking=true;
+  rvStop(); thinking=true;
   // "Đi giùm" always plays the best move, whatever the level
   const L=force?{time:LEVELS[cfg.level].time||1500}:{...LEVELS[cfg.level]}, S=G, ply=G.log.length, t0=Date.now(), open=ply<OPEN_PLY;
   if(cfg.time!=='auto'&&L.time)L.time=+cfg.time*1000;
@@ -822,10 +838,12 @@ function renderMarks(){
 }
 function arrow(m,cls){
   const[x1,y1]=sq(m>>7),[x2,y2]=sq(m&127), d=Math.hypot(x2-x1,y2-y1)||1, ux=(x2-x1)/d, uy=(y2-y1)/d;
-  const a=d<70?10:18,b2=d<70?14:22; el('line',{x1:x1+ux*a,y1:y1+uy*a,x2:x2-ux*b2,y2:y2-uy*b2,class:'arrow '+cls,'marker-end':'url(#arrowHead)'},gA);
+  const a=d<70?10:18,b2=d<70?14:22; el('line',{x1:x1+ux*a,y1:y1+uy*a,x2:x2-ux*b2,y2:y2-uy*b2,class:'arrow '+cls,'marker-end':cls==='bad'?'url(#arrowBad)':'url(#arrowHead)'},gA);
 }
 function renderArrows(){
-  gA.innerHTML=''; if(!AN.on||SU.on||V.over)return;
+  gA.innerHTML=''; if(SU.on||V.over)return;
+  const b=view!=null&&rvBad().find(x=>x.i===view); if(b){arrow(b.m,'bad'); arrow(b.best,''); return;} // the move played and the better one
+  if(!AN.on)return;
   const ls=anLines(); if(ls[1])arrow(ls[1].pv[0],'alt'); if(ls[0])arrow(ls[0].pv[0],'');
 }
 let overHidden=false, flashMsg='', flashT=0;
@@ -876,8 +894,8 @@ function renderLog(){
   const on=openingName(V); $('opening').textContent=on?'Khai cuộc: '+on:'';
   const tb=$('log'); tb.innerHTML='';
   if(!G.log.length){tb.innerHTML='<tr><td class="empty">Chưa có nước nào.</td></tr>';return;}
-  const cur=view==null?-1:V.log.length-1;
-  const cell=(e,i)=>{if(!e)return '<td></td>'; let x=`<span class="mv">${e.txt}</span>`; return `<td class="mvc" data-i="${i}">${x}</td>`;};
+  const cur=view==null?-1:V.log.length-1, bad=rvBad();
+  const cell=(e,i)=>{if(!e)return '<td></td>'; const b=bad.find(q=>q.i===i), x=`<span class="mv">${e.txt}</span>${b?`<span class="bad${b.big?' x':''}">${b.big?'hớ nặng':'dở'}</span>`:''}`; return `<td class="mvc" data-i="${i}">${x}</td>`;};
   for(let i=0;i<G.log.length;i+=2){const c=cur===i||cur===i+1?' class="cur"':''; tb.insertAdjacentHTML('beforeend',`<tr${c}><td class="n">${i/2+1}.</td>${cell(G.log[i],i)}${cell(G.log[i+1],i+1)}</tr>`);}
   const box=tb.closest('.logBox'), row=tb.querySelector('tr.cur');
   if(!row)box.scrollTop=box.scrollHeight; else if(row.offsetTop<box.scrollTop)box.scrollTop=row.offsetTop; else if(row.offsetTop+row.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=row.offsetTop+row.offsetHeight-box.clientHeight;
@@ -890,12 +908,13 @@ function logText(){
   for(let i=0;i<G.log.length;i+=2)out+=`${i/2+1}. ${G.log[i].txt}${G.log[i+1]?'   '+G.log[i+1].txt:''}\n`;
   if(!G.log.length)out+='Chưa có nước nào.\n';
   if(G.over)out+=`Kết quả: ${G.over.msg}\n`;
+  for(const b of rvBad())out+=`${rvName(b)}: ${b.big?'hớ nặng':'dở'}, nên đi ${b.txt}\n`;
   return out;
 }
 function suState(){return {B:SU.B,turn:SU.turn,cap:{r:[],b:[]},log:[],last:null,over:null,pos:[],warn:'',base:'',mv:[]};}
 function render(noAnim){
   V=SU.on?suState():view==null?G:G.hist[view];
-  syncPieces(noAnim); renderMarks(); renderStatus(); renderLog(); renderBook(); anSync(); renderArrows();
+  syncPieces(noAnim); renderMarks(); renderStatus(); rvSync(); renderLog(); renderBook(); anSync(); renderArrows();
 }
 
 /* ---------- analysis ---------- */
@@ -939,8 +958,54 @@ function renderAn(){
   const f=fmtScore(ls[0],V.turn); setHtml(ev,`${f.short} <small>${f.long}</small>`);
   setHtml(ul,[0,1,2].map(i=>{const l=ls[i]; return `<li><span class="sc">${l?fmtScore(l,V.turn).short:''}</span><span class="pv">${l?pvText(l.pv,V):''}</span></li>`;}).join(''));
 }
-function setAnalysis(on){AN.on=on; if(!on)anStop(); else setTab('an'); render(true);}
+function setAnalysis(on){AN.on=on; if(!on)anStop(); else {rvStop(); setTab('an');} render(true);}
 $('anToggle').onclick=()=>setAnalysis(!AN.on);
+
+/* ---------- bad moves of the game ---------- */
+// Every position of the game is searched for a short time, from the last one back. A move that lost chances is searched
+// again for longer, together with the position after it, before it is called bad.
+const RV={key:'',run:null,bad:null,err:''}, RV_MS=400, RV_MS2=1500, RV_BAD=.10, RV_BIG=.22;
+const rvKey=()=>{const f=G.hist[0]||G; return f.base+'|'+G.log.map(e=>e.txt).join(' ');};
+const rvBad=()=>RV.bad&&RV.key===rvKey()?RV.bad:[];
+const rvName=b=>`${(b.i>>1)+1}. ${SIDE[b.col]} ${b.played}`;
+const chance=v=>1/(1+Math.exp(-v/100)); // 1.00 ahead is about 3 wins in 4; when the game is won or lost anyway, a few points do not matter
+function rvStop(){if(!RV.run)return; RV.run=null; engCancel('rv'); renderRv();}
+function rvStart(){
+  if(RV.run){rvStop(); return;} if(thinking||SU.on||!G.log.length)return;
+  if(AN.on)setAnalysis(false);
+  const P=[...G.hist,G], n=P.length-1, E=[], R={n:0,of:0,again:false}; RV.run=R; RV.key=rvKey(); RV.bad=null; RV.err='';
+  const move=i=>P[i+1].log[i].txt==='nhường lượt'?-1:P[i+1].last[0]<<7|P[i+1].last[1];
+  if(G.over)E[n]={v:!G.over.winner?0:G.over.winner===G.turn?30000:-30000,deep:true};
+  const lost=i=>{const m=move(i); if(m<0||!E[i]||!E[i+1]||E[i].pv[0]===m)return 0; return chance(E[i].v)-chance(-E[i+1].v);};
+  const ask=(i,ms,next)=>engRun({kind:'rv',base:P[i].base,mv:P[i].mv.slice(),pv:1,go:'movetime '+ms,fail:()=>{if(RV.run===R){RV.run=null; RV.err=ENG.err; renderRv();}},
+    done:(best,j)=>{if(RV.run!==R)return; const l=j.lines[0]; E[i]={v:l?scoreVal(l):0,l,pv:l?l.pv:[best],deep:ms===RV_MS2}; next();}});
+  const first=[]; for(let i=G.over?n-1:n;i>=0;i--)first.push(i); R.of=first.length;
+  function step(){
+    renderRv();
+    if(first.length){R.n++; ask(first.shift(),RV_MS,step); return;}
+    const q=[]; for(let i=0;i<n;i++)if(lost(i)>=RV_BAD*.8)for(const k of[i,i+1])if(!E[k].deep&&!q.includes(k))q.push(k);
+    if(q.length){if(!R.again){R.again=true; R.n=0;} R.n++; R.of=R.n+q.length-1; ask(q[0],RV_MS2,step); return;}
+    RV.bad=[]; for(let i=0;i<n;i++){const d=lost(i); if(d<RV_BAD)continue; const a=E[i], b=E[i+1], S=P[i];
+      const won=a.v>25000, dead=b.v>25000, over=i===n-1&&G.over;
+      RV.bad.push({i,m:move(i),best:a.pv[0],big:d>=RV_BIG,col:S.turn,played:P[i+1].log[i].txt,txt:notate(a.pv[0],S.turn,S.B),line:pvText(a.pv.slice(0,5),S),
+        why:over&&dead?'thua luôn':dead?`bị chiếu bí trong ${30000-b.v} nước`:won?`lỡ chiếu bí ${30000-a.v} nước`:`mất ${((a.v+b.v)/100).toFixed(2)}`});}
+    RV.run=null; render(true);
+  }
+  setTab('log'); render(true); step();
+}
+function rvSync(){if(RV.run&&(SU.on||RV.key!==rvKey()))rvStop(); renderRv();} // the game went on: what was found no longer fits
+function renderRv(){
+  const btn=$('rvBtn'), box=$('rvBox'), R=RV.run, fits=RV.bad&&RV.key===rvKey();
+  btn.textContent=R?`Dừng · ${R.again?'soát lại':'đang chấm'} ${R.n}/${R.of}`:fits?'Chấm lại':'Chỉ nước đi dở'; btn.disabled=!R&&(!G.log.length||thinking||SU.on);
+  if(RV.err&&!R){box.hidden=false; setHtml(box,`<p class="note">${RV.err}</p>`); return;}
+  box.hidden=!fits; if(!fits){setHtml(box,''); return;}
+  const me=oneAI()?cfg.side:null, L=RV.bad.filter(b=>!me||b.col===me), big=L.filter(b=>b.big).length, who=me?'Bạn':'Hai bên';
+  const other=me?RV.bad.length-L.length:0;
+  setHtml(box,`<p class="note">${L.length?`${who} đi ${[big?big+' nước hớ nặng':'',L.length-big?(L.length-big)+' nước dở':''].filter(Boolean).join(', ')}. Bấm vào để xem: mũi tên đỏ là nước đã đi, xanh là nước nên đi.`:`${who} không có nước nào dở rõ.`}${other?` Máy có ${other} nước dở, xem trong biên bản.`:''}</p>`
+    +L.map(b=>`<button type="button" class="rvRow${b.big?' x':''}${view===b.i?' on':''}" data-i="${b.i}"><b>${me?`${(b.i>>1)+1}. ${b.played}`:rvName(b)}</b><span class="k">${b.big?'Hớ nặng':'Dở'}</span><span class="d">${b.why}</span><small>Nên đi ${b.line}</small></button>`).join(''));
+}
+$('rvBtn').onclick=rvStart; $('overRv').onclick=()=>{overHidden=true; rvStart();};
+$('rvBox').onclick=e=>{const x=e.target.closest('.rvRow'); if(!x||SU.on)return; goView(+x.dataset.i); $('board').scrollIntoView({block:'nearest'});};
 
 /* ---------- opening tab ---------- */
 // The book moves of the position on the board, best first; tap one to play it.
@@ -1094,12 +1159,56 @@ function pasteFen(){
   try{navigator.clipboard.readText().then(t=>{t=(t||'').trim(); if(t.split('/').length===10&&!$('modalText').value)$('modalText').value=t;},()=>{});}catch(e){}
 }
 
+/* ---------- read a game record ---------- */
+// Accepts what "Chép biên bản" writes, words (Pháo 2 bình 5), Chinese (炮二平五), WXF (C2=5 H8+7) and engine moves (h2e2).
+// Every move is turned into this app's own short form, then compared with the legal moves of the position.
+function readMoves(text){
+  let fen=null; const keep=[];
+  for(const l of text.replace(/\{[^}]*\}/g,' ').split(/\r?\n/)){
+    const f=/((?:[rnhbeakcp1-9]+\/){9}[rnhbeakcp1-9]+)(?:\s+([wbr])\b)?/i.exec(l); if(f){fen=f[1]+' '+(f[2]||'w'); continue;}
+    if(/^\s*\[.*\]\s*$|:|·/.test(l))continue; keep.push(l);} // headers, notes
+  const P={'炮':'P','砲':'P','包':'P','馬':'M','马':'M','傌':'M','車':'X','车':'X','俥':'X','兵':'B','卒':'B','相':'T','象':'T','仕':'S','士':'S','帥':'Tg','帅':'Tg','將':'Tg','将':'Tg'}, Q={'前':'t','後':'s','后':'s','中':'g'};
+  let t=keep.join(' ').normalize('NFC').replace(/([前後后中])(.)/g,(_,a,b)=>(P[b]||b)+Q[a]).replace(/[炮砲包馬马傌車车俥兵卒相象仕士帥帅將将]/g,c=>P[c])
+    .replace(/[一二三四五六七八九]/g,c=>'一二三四五六七八九'.indexOf(c)+1).replace(/[１-９]/g,c=>c.charCodeAt(0)-0xFF10).replace(/平/g,'-').replace(/[進进]/g,'.').replace(/退/g,'/');
+  const W=[['pháo','P'],['mã','M'],['xe','X'],['tốt','B'],['chốt','B'],['binh','B'],['tướng','Tg'],['tượng','T'],['sĩ','S'],['sỹ','S'],['tiến','.'],['tấn','.'],['bình','-'],['thoái','/'],['lui','/'],['trước','t'],['sau','s'],['giữa','g']];
+  for(const [a,b] of W)t=t.replace(new RegExp(a,'gi'),b);
+  const out=[], viet=/[MXS]\s*[1-9tsg]\s*[.\-\/+=]/i.test(t), re=/\b([a-i][0-9][a-i][0-9])\b|(Tg|[PMXBSTCHNRAEK])\s*([1-9]|[tsg]\s*[1-9]?|[+\-](?=[.=+\-]))\s*([.\-\/+=])\s*([1-9])|nhường lượt/gi;
+  const VN={C:'B'}, WX={K:'Tg',A:'S',E:'T',B:'T',H:'M',N:'M',R:'X',C:'P',P:'B'};
+  for(let m; m=re.exec(t);){
+    if(m[1]){out.push({raw:m[1],k:m[1].toLowerCase()});continue;} if(!m[2]){out.push({raw:m[0],k:''});continue;}
+    const u=m[2].length>1?'Tg':m[2].toUpperCase(), from=m[3].replace(/\s/g,'').toLowerCase().replace('+','t').replace('-','s');
+    const op=viet?{'+':'.','=':'-'}[m[4]]||m[4]:{'.':'-','=':'-','+':'.','-':'/'}[m[4]]||m[4];
+    out.push({raw:m[0].trim(),k:(viet?VN[u]||u:WX[u]||u)+from+op+m[5]});}
+  return {fen,moves:out};
+}
+function findMove(k){ // move of the position on the board that is written this way
+  const all=legal(G.B,G.turn); if(/^[a-i]\d[a-i]\d$/.test(k)){const m=fromUci(k); return all.includes(m)?m:-1;}
+  let c=all.filter(m=>notate(m,G.turn)===k); if(c.length===1)return c[0];
+  // two of a piece on one file: some records give only the file, or leave the file out for pawns
+  const loose=m=>{const n=notate(m,G.turn), f=(m>>7)%9, x=/^(Tg|.)([tsg])(\d?)(.+)$/.exec(n); return x?[x[1]+(G.turn==='r'?9-f:f+1)+x[4],x[1]+x[2]+x[4]]:[];};
+  c=all.filter(m=>loose(m).includes(k)); return c.length===1?c[0]:-1;
+}
+function pasteLog(){
+  closeDrawer(); let forced='';
+  openModal({title:'Nhập biên bản',sub:'Dán biên bản vào ô dưới, dạng P2-5 M8.7 hay Pháo 2 bình 5 đều được.',text:'',ok:'Mở ván',onOk:v=>{
+    const R=readMoves(v); if(!R.moves.length)return 'Không thấy nước cờ nào trong đoạn này.';
+    const st=fromFen(R.fen||START_FEN); if(st.err)return st.err;
+    if(SU.on)endSetup(false); stopThinking(); rvStop();
+    const old=G; G=st.S; checkOver(); let bad=null; for(const x of R.moves){const m=G.over?-1:findMove(x.k); if(m<0){bad=x;break;} applyMove(m);}
+    const g=G, n=G.log.length; G=old;
+    if(bad&&(!n||forced!==v)){forced=v; render(true); maybeAI(); return `Nước thứ ${n+1} "${bad.raw}" ${g.over?'thừa, ván đã xong trước đó':'không đi được ở thế này'}.`+(n?` Bấm Mở ván lần nữa để mở ${n} nước đầu.`:'');}
+    engNewGame(); cfg.ai='none'; syncSide(); saveCfg(); syncControls(); G=g; view=null; overHidden=true; sel=-1; selMoves=[]; setTab('log'); render(true); saveGame();
+    flash(`Đã mở ván ${n} nước. Máy đang tắt cả hai bên.`); renderStatus(); return null;}});
+}
+$('mPasteLog').onclick=pasteLog;
+
 /* ---------- drawer, toolbar, settings ---------- */
 function openDrawer(){$('drawer').hidden=false; $('drawerClose').focus();}
 function closeDrawer(){$('drawer').hidden=true;}
 function syncControls(){
   $('aiSel').value=cfg.ai; $('level').value=cfg.level; $('timeSel').value=cfg.time; $('anTime').value=String(cfg.anTime);
-  $('thSel').value=String(cfg.threads); $('bookSel').value=String(cfg.book); $('sound').value=SND.mode;
+  $('thSel').value=String(cfg.threads); $('bookSel').value=String(cfg.book); $('hcSel').value=cfg.hc; $('hcBy').value=cfg.hcBy; $('hcBy').disabled=!cfg.hc;
+  $('hcBy').options[0].text=oneAI()?'Máy chấp bạn':'Đen chấp Đỏ'; $('hcBy').options[1].text=oneAI()?'Bạn chấp máy':'Đỏ chấp Đen'; $('sound').value=SND.mode;
 }
 function setAI(ai){
   cfg.ai=ai; syncSide(); saveCfg(); syncControls();
@@ -1405,6 +1514,8 @@ $('level').onchange=e=>{cfg.level=+e.target.value; saveCfg(); engInfo();};
 $('timeSel').onchange=e=>{cfg.time=e.target.value; saveCfg();};
 $('anTime').onchange=e=>{cfg.anTime=+e.target.value; saveCfg(); if(AN.on){AN.key=''; render(true);}};
 $('thSel').onchange=e=>{cfg.threads=+e.target.value; saveCfg(); if(ENG.ok){engRestart();}};
+for(const id of['hcSel','hcBy'])$(id).onchange=()=>{cfg.hc=$('hcSel').value; cfg.hcBy=$('hcBy').value; saveCfg(); syncControls();
+  if(!SU.on&&!G.log.some(e=>e.col===cfg.side||!oneAI()))newGame(); else {flash('Ván mới sẽ áp dụng chấp quân.'); renderStatus();}};
 $('overNew').onclick=newGame;
 $('overView').onclick=()=>{overHidden=true; renderStatus();};
 $('undoBtn').onclick=undo;

@@ -69,6 +69,24 @@ const ok=(name,c,x)=>{if(!c)bad++; console.log(c?'ĐẬU':'RỚT',name,x===undef
   await p.click('#navPrev'); await p.click('.bookRow'); ok('tab khai cuộc: đang xem lại thì không đi',(await game()).mv.length===1&&/Chỉ đi được/.test(await txt('#toast'))); await p.click('#navNext');
   await fen('4k4/9/9/9/9/9/9/9/4R4/4K4 b'); ok('tab khai cuộc: thế ngoài sách',/không có trong sách/.test(await txt('#bookBox')));
   await fen('rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C4/9/RNBAKABNR b'); await ai('r'); await ai('b'); ok('dán thế đầu ván lệch vẫn đi được',await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length===1,null,8000));
+  // chỉ nước đi dở: P5.4 mất Pháo không, Đen trả lại bằng X1.1 rồi bỏ mặc Mã
+  await ai('none'); await menu('#mNew'); for(const m of ['h2e2','h9g7','e2e6','g7e6','h0g2','i9h9','i0h0'])await move(m);
+  await p.click('#tabBtnLog'); await p.click('#rvBtn'); const dang=await txt('#rvBtn'); await wait(()=>document.querySelector('.rvRow'),null,30000);
+  const rv=await p.evaluate(()=>[...document.querySelectorAll('.rvRow')].map(b=>b.innerText.replace(/\s+/g,' '))); ok('chỉ nước đi dở',/^Dừng/.test(dang)&&rv.some(x=>/^2\. Đỏ P5\.4 Hớ nặng mất/.test(x)),rv.join(' | '));
+  await p.click('.rvRow'); await p.waitForTimeout(150); ok('bấm nước dở thì hiện 2 mũi tên',await p.evaluate(()=>document.querySelectorAll('#arrows .bad').length===1&&document.querySelectorAll('#arrows line').length===2)&&/hớ nặng/.test(await txt('#log')));
+  await p.click('#reviewLive'); await move('c9e7'); ok('đi tiếp thì bỏ kết quả cũ',await p.evaluate(()=>document.getElementById('rvBox').hidden&&!document.querySelector('#log .bad')));
+  await p.click('#rvBtn'); await p.waitForTimeout(500); await p.click('#rvBtn'); await p.click('#tbAn'); ok('dừng chấm rồi phân tích vẫn chạy',await wait(()=>[...document.querySelectorAll('#anLines .sc')].filter(e=>e.textContent).length===3)); await p.click('#tbAn');
+  // nhập biên bản: 5 kiểu viết của cùng một ván phải ra cùng nước
+  await ai('none'); const nhap=async v=>{await menu('#mPasteLog'); await p.fill('#modalText',v); await p.click('#modalOk'); await p.waitForTimeout(80); return (await game()).mv.join(' ');}, V5='h2e2 h9g7 h0g2 i9h9 i0h0 b9c7';
+  for(const [n,v] of [['chép của app','Cờ Tướng · 26/12/2026\nKhai cuộc: Pháo đầu, Bình phong mã\n1. P2-5   M8.7\n2. M2.3   X9-8\n3. X1-2   M2.3\nKết quả: Hoà\n1. Đỏ P2-5: dở, nên đi B3.1'],['chữ','1. Pháo 2 bình 5, Mã 8 tiến 7; 2. Mã 2 tiến 3, Xe 9 bình 8; 3. Xe 1 bình 2, Mã 2 tiến 3'],['chữ Hán','炮二平五 馬８進７ 馬二進三 車９平８ 車一平二 馬２進３'],['WXF','1. C2=5 H8+7 2. H2+3 R9=8 3. R1=2 H2+3'],['uci',V5]]){
+    await menu('#mNew'); const g=await nhap(v); ok('nhập biên bản: '+n,g===V5,g);}
+  await menu('#mPasteLog'); await p.fill('#modalText','P2-5 M8.7 X9-1'); await p.click('#modalOk'); const loi=await txt('#modalErr'); await p.click('#modalOk'); ok('nhập biên bản có nước sai',/thứ 3 "X9-1"/.test(loi)&&(await game()).mv.length===2,loi);
+  // chấp quân
+  await menu('#mNew'); await p.click('#tbMenu'); await p.selectOption('#hcSel','rh'); await p.selectOption('#hcBy','y'); await p.click('#drawerClose');
+  ok('Đỏ chấp Xe và Mã',(await game()).base.startsWith('rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/2BAKABNR w'),(await game()).base);
+  await ai('b'); await p.click('#tbMenu'); await p.selectOption('#hcSel','h'); await p.selectOption('#hcBy','m'); await p.click('#drawerClose'); await move('h2e2');
+  ok('máy chấp 1 Mã, đánh bình thường',(await game()).base.startsWith('rnbakab1r/')&&await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length===2),(await game()).base);
+  await p.click('#tbMenu'); await p.selectOption('#hcSel',''); await p.click('#drawerClose'); await menu('#mNew'); ok('bỏ chấp',(await game()).base.startsWith('rnbakabnr/')); await ai('none');
   // bàn cờ không được nhảy: đo vị trí khi máy tự đánh, có phân tích, từ thế đã mất nhiều quân
   await fen('2bak4/4a4/2n1b4/p3p3p/2p3p2/9/P3P3P/2N1C4/4A4/2BAK1B1R w'); await p.setViewportSize({width:360,height:780}); await p.click('#tbAn'); await p.waitForTimeout(300);
   await p.evaluate(()=>{window._pos=new Set(); const f=()=>{const r=document.getElementById('board').getBoundingClientRect(),n=document.getElementById('navbar').getBoundingClientRect(); _pos.add([r.top+scrollY,r.height,n.height].map(Math.round).join('/')); requestAnimationFrame(f);}; f();});
