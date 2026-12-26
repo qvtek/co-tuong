@@ -9,10 +9,18 @@ const until=async(f,ms=15000)=>{for(const t=Date.now();Date.now()-t<ms;await sle
 const procs=n=>spawnSync('tasklist',['/FO','CSV','/NH']).stdout.toString().split('\n').filter(l=>l.toLowerCase().startsWith('"'+n)).map(l=>l.split('","')[0].slice(1)+' '+l.split('","')[1]);
 const eng=()=>procs('cotuong-pikafish');
 const install=()=>spawnSync(setup,['/S','/D='+dir],{windowsVerbatimArguments:true,timeout:120000}).status;
+const ARGS=`--remote-debugging-port=${PORT} --use-fake-ui-for-media-stream`;
+const ps=c=>spawnSync('powershell',['-NoProfile','-Command','[Console]::OutputEncoding=[Text.Encoding]::UTF8; '+c]).stdout.toString();
 async function open(){
-  spawn(exe,[],{detached:true,stdio:'ignore',env:{...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:`--remote-debugging-port=${PORT} --use-fake-ui-for-media-stream`}}).unref();
-  let b; await until(async()=>{try{b=await chromium.connectOverCDP('http://127.0.0.1:'+PORT); return b.contexts()[0].pages().length>0;}catch(e){return false;}},40000);
-  if(!b)throw new Error('không nối được vào WebView2');
+  const err=fs.openSync(path.join(shots,'app.log'),'a');
+  spawn(exe,[],{detached:true,stdio:['ignore',err,err],env:{...process.env,RUST_BACKTRACE:'1',WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:ARGS}}).unref();
+  let b,why; await until(async()=>{try{b=b||await chromium.connectOverCDP('http://127.0.0.1:'+PORT); return b.contexts()[0].pages().length>0;}catch(e){why=e.message; return false;}},30000);
+  if(!b){
+    console.log('app:',procs('co-tuong').join()||'không chạy','| engine:',eng().join()||'không chạy','| lỗi nối:',String(why).slice(0,300));
+    console.log('app.log:',fs.readFileSync(path.join(shots,'app.log'),'utf8').slice(0,3000));
+    console.log(ps("Get-CimInstance Win32_Process -Filter \"name='msedgewebview2.exe'\" | select -First 2 | % { $_.CommandLine }; Get-NetTCPConnection -State Listen | ? LocalPort -eq "+PORT+" | ft -a; Get-WinEvent -FilterHashtable @{LogName='Application';StartTime=(Get-Date).AddMinutes(-3)} -ErrorAction SilentlyContinue | select -First 5 | fl TimeCreated,ProviderName,Message"));
+    throw new Error('không nối được vào WebView2');
+  }
   const p=b.contexts()[0].pages()[0]; p.on('pageerror',e=>ok('lỗi trang',false,e.message)); p.setDefaultTimeout(15000); await p.waitForSelector('#board'); return {b,p};
 }
 const mv=p=>p.evaluate(()=>(JSON.parse(localStorage.getItem('ct-game')||'{}').mv||[]).length);
