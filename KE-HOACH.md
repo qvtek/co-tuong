@@ -84,7 +84,7 @@ Xong khi: cài được bằng file Setup, máy trả nước, đóng app không
 
 - [x] Giao diện giựt khi đánh: bàn cờ nhảy 25 px gần như mỗi nước do khung tên và thanh nút đổi chiều cao. Đã cho cao cố định, engine chạy ưu tiên thấp hơn giao diện.
 - [x] Sách khai cuộc: hơn 9000 thế, có tên khai cuộc, tắt mở được trong menu.
-- [ ] Anh Quyên thử lại trên điện thoại: hết giựt chưa, khai cuộc ưng chưa.
+- [x] Anh Quyên cài thử bản 19: cài được, hết giựt (26/12/2026). Chưa nói riêng về khai cuộc và bản Windows.
 
 ## Để sau
 
