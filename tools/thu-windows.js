@@ -1,0 +1,47 @@
+// Cài bản Windows bằng file Setup rồi bấm thử, chạy trên Windows: node tools/thu-windows.js <file Setup> <thư mục ảnh>
+// Cần gói playwright-core. Nối vào WebView2 của app qua cổng gỡ lỗi.
+const {chromium}=require('playwright-core'),{spawn,spawnSync}=require('child_process'),path=require('path'),fs=require('fs');
+const setup=path.resolve(process.argv[2]), shots=path.resolve(process.argv[3]); fs.mkdirSync(shots,{recursive:true});
+const dir='C:\\Thử cờ của Quyên\\Co Tuong', exe=path.join(dir,'co-tuong.exe'), PORT=9333; // thư mục có dấu và khoảng trắng, như tên người dùng Việt
+let bad=0; const ok=(name,c,x)=>{if(!c)bad++; console.log(c?'ĐẬU':'RỚT',name,x===undefined?'':'| '+x);};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const until=async(f,ms=15000)=>{for(const t=Date.now();Date.now()-t<ms;await sleep(200))if(await f())return true; return false;};
+const procs=n=>spawnSync('tasklist',['/FO','CSV','/NH']).stdout.toString().split('\n').filter(l=>l.toLowerCase().startsWith('"'+n)).map(l=>l.split('","')[0].slice(1)+' '+l.split('","')[1]);
+const eng=()=>procs('cotuong-pikafish');
+const install=()=>spawnSync(setup,['/S','/D='+dir],{windowsVerbatimArguments:true,timeout:120000}).status;
+async function open(){
+  spawn(exe,[],{detached:true,stdio:'ignore',env:{...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:`--remote-debugging-port=${PORT} --use-fake-ui-for-media-stream`}}).unref();
+  let b; await until(async()=>{try{b=await chromium.connectOverCDP('http://127.0.0.1:'+PORT); return b.contexts()[0].pages().length>0;}catch(e){return false;}},40000);
+  if(!b)throw new Error('không nối được vào WebView2');
+  const p=b.contexts()[0].pages()[0]; p.on('pageerror',e=>ok('lỗi trang',false,e.message)); p.setDefaultTimeout(15000); await p.waitForSelector('#board'); return {b,p};
+}
+const mv=p=>p.evaluate(()=>(JSON.parse(localStorage.getItem('ct-game')||'{}').mv||[]).length);
+async function tap(p,u){const c='abcdefghi'.indexOf(u[0]), r=9-u[1]; const [x,y]=await p.evaluate(([r,c])=>{const s=document.getElementById('board'),q=s.createSVGPoint(); q.x=40+c*60; q.y=40+r*60; const t=q.matrixTransform(s.getScreenCTM()); return [t.x,t.y];},[r,c]); await p.mouse.click(x,y);}
+(async()=>{
+  ok('cài bằng file Setup',install()===0&&fs.existsSync(exe),fs.existsSync(dir)?fs.readdirSync(dir).join(', '):'không có thư mục');
+  let {b,p}=await open();
+  ok('trang có CtNative',await p.evaluate(()=>window.CtNative&&CtNative.app==='windows'&&CtNative.threads()>0&&!window.CtAndroid),await p.evaluate(()=>`${CtNative.threads()} nhân, bản ${CtNative.build()}, ${location.href}`));
+  await tap(p,'e3'); await tap(p,'e4'); ok('máy trả nước',await until(async()=>await mv(p)===2)); ok('đúng một engine',eng().length===1,eng().join());
+  await p.click('#tbAn'); ok('phân tích 3 nước',await until(()=>p.evaluate(()=>document.querySelectorAll('#anLines li').length===3))); await p.screenshot({path:path.join(shots,'choi.png')}); await p.click('#tbAn');
+  const old=eng()[0]; spawnSync('taskkill',['/F','/IM',old.split(' ')[0]]); await tap(p,'c3'); await tap(p,'c4');
+  ok('engine chết thì mở lại, đi tiếp',await until(async()=>await mv(p)===4)&&eng().length===1&&eng()[0]!==old,old+' -> '+eng());
+  await p.reload(); await p.waitForSelector('#board'); await sleep(1500); ok('mở lại trang còn ván cũ, vẫn một engine',await mv(p)===4&&eng().length===1,eng().join());
+
+  // nút Quét: chụp màn hình (tự đồng ý hộp hỏi), phải ra ảnh có nội dung
+  const id=await p.evaluate(()=>{const e=[...document.querySelectorAll('button')].filter(e=>/Quét/.test(e.textContent)||/Quét/.test(e.title)); return e.map(x=>x.id).join();}); console.log('nút Quét:',id);
+  await p.evaluate(()=>{const f=navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getDisplayMedia=async o=>{try{return await f(o);}catch(e){window._err=e.name+': '+e.message; throw e;}};});
+  await p.click('#'+id.split(',')[0]);
+  const got=await until(()=>p.evaluate(()=>{const s=document.getElementById('snap'),c=document.getElementById('snapCv'); return !s.hidden&&c.width>300;}));
+  ok('Quét chụp được màn hình',got,await p.evaluate(()=>window._err||document.getElementById('snapCv').width+'x'+document.getElementById('snapCv').height)); await p.screenshot({path:path.join(shots,'quet.png')});
+
+  spawnSync('taskkill',['/IM','co-tuong.exe']); // như bấm nút X
+  ok('đóng app thì engine tắt',await until(()=>!procs('co-tuong').length&&!eng().length,8000),[...procs('co-tuong'),...eng()].join()); await b.close().catch(()=>{});
+
+  ({b,p}=await open()); ok('mở lại app còn ván cũ',await mv(p)===4); await until(()=>eng().length===1);
+  const one=eng().length; ok('cài đè lúc app đang mở',install()===0,`engine trước ${one}, sau ${eng().length}`); await b.close().catch(()=>{});
+  ok('cài đè thì app cũ và engine cũ tắt',await until(()=>!procs('co-tuong').length&&!eng().length,8000));
+
+  ({b,p}=await open()); ok('cài đè xong vẫn còn ván cũ',await mv(p)===4); await until(()=>eng().length===1);
+  spawnSync('taskkill',['/F','/IM','co-tuong.exe']); ok('app bị tắt ngang thì engine tự tắt',one===1&&await until(()=>!eng().length,8000),eng().join()); await b.close().catch(()=>{});
+  console.log(bad?`${bad} chỗ rớt`:'Đậu hết'); process.exit(bad?1:0);
+})().catch(e=>{console.error('RỚT',e); process.exit(1);});

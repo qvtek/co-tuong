@@ -1,0 +1,18 @@
+[package]
+name = "co-tuong"
+version = "1.0.0"
+edition = "2021"
+description = "Cờ tướng"
+license = "GPL-3.0-only"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde_json = "1"
+tauri = { version = "2", features = [] }
+
+# The Rust part is only the window shell (Pikafish is its own program), so no LTO: it made every build slow.
+[profile.release]
+opt-level = 3
+strip = true
