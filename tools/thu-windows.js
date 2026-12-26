@@ -28,9 +28,8 @@ async function tap(p,u){const c='abcdefghi'.indexOf(u[0]), r=9-u[1]; const [x,y]
   await p.reload(); await p.waitForSelector('#board'); await sleep(1500); ok('mở lại trang còn ván cũ, vẫn một engine',await mv(p)===4&&eng().length===1,eng().join());
 
   // nút Quét: chụp màn hình (tự đồng ý hộp hỏi), phải ra ảnh có nội dung
-  const id=await p.evaluate(()=>{const e=[...document.querySelectorAll('button')].filter(e=>/Quét/.test(e.textContent)||/Quét/.test(e.title)); return e.map(x=>x.id).join();}); console.log('nút Quét:',id);
   await p.evaluate(()=>{const f=navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getDisplayMedia=async o=>{try{return await f(o);}catch(e){window._err=e.name+': '+e.message; throw e;}};});
-  await p.click('#'+id.split(',')[0]);
+  await p.click('#tbShot');
   const got=await until(()=>p.evaluate(()=>{const s=document.getElementById('snap'),c=document.getElementById('snapCv'); return !s.hidden&&c.width>300;}));
   ok('Quét chụp được màn hình',got,await p.evaluate(()=>window._err||document.getElementById('snapCv').width+'x'+document.getElementById('snapCv').height)); await p.screenshot({path:path.join(shots,'quet.png')});
 
