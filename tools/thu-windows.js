@@ -11,10 +11,18 @@ const eng=()=>procs('cotuong-pikafish');
 const install=()=>spawnSync(setup,['/S','/D='+dir],{windowsVerbatimArguments:true,timeout:120000}).status;
 const ARGS=`--remote-debugging-port=${PORT} --use-fake-ui-for-media-stream`;
 const ps=c=>spawnSync('powershell',['-NoProfile','-Command','[Console]::OutputEncoding=[Text.Encoding]::UTF8; '+c]).stdout.toString();
+// WebView2 bỏ qua biến môi trường khi app chạy bằng quyền quản trị (máy của Actions), nên ghi thêm vào registry
+for(const k of ['HKLM','HKCU'])spawnSync('reg',['add',k+'\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments','/v','co-tuong.exe','/t','REG_SZ','/d',ARGS,'/f']);
+let limited=false;
 async function open(){
   const err=fs.openSync(path.join(shots,'app.log'),'a');
-  spawn(exe,[],{detached:true,stdio:['ignore',err,err],env:{...process.env,RUST_BACKTRACE:'1',WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:ARGS}}).unref();
-  let b,why; await until(async()=>{try{b=b||await chromium.connectOverCDP('http://127.0.0.1:'+PORT); return b.contexts()[0].pages().length>0;}catch(e){why=e.message; return false;}},30000);
+  const env={...process.env,RUST_BACKTRACE:'1',WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:ARGS}; let b,why;
+  const join=()=>until(async()=>{try{b=b||await chromium.connectOverCDP('http://127.0.0.1:'+PORT); return b.contexts()[0].pages().length>0;}catch(e){why=e.message; return false;}},20000);
+  if(!limited){spawn(exe,[],{detached:true,stdio:['ignore',err,err],env}).unref(); await join();}
+  if(!b){ // thử lại bằng quyền thường
+    if(!limited){console.log('quyền quản trị: không nối được, chuyển qua quyền thường'); limited=true; spawnSync('taskkill',['/F','/IM','co-tuong.exe']); await sleep(2000);}
+    const r=spawnSync('runas',['/trustlevel:0x20000',`"\\"${exe}\\""`],{windowsVerbatimArguments:true,env}); console.log('runas:',r.status,String(r.stdout).trim()); await join();
+  }
   if(!b){
     console.log('app:',procs('co-tuong').join()||'không chạy','| engine:',eng().join()||'không chạy','| lỗi nối:',String(why).slice(0,300));
     console.log('app.log:',fs.readFileSync(path.join(shots,'app.log'),'utf8').slice(0,3000));
