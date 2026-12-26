@@ -51,3 +51,42 @@ Quá cung pháo, Khởi mã: h2d2 h9g7
 Sĩ giác pháo: h2f2
 Sĩ giác pháo, Trung pháo: h2f2 b7e7
 Kim câu pháo: h2c2
+Pháo đầu Xe qua sông, Tả mã bàn hà: h2e2 h9g7 h0g2 i9h9 i0h0 g6g5 h0h6 b9c7 c3c4 g7f5
+Pháo đầu, Bình phong mã Lưỡng đầu xà: h2e2 h9g7 h0g2 i9h9 i0h0 b9c7 b0c2 g6g5 a0a1 c6c5
+Ngũ bát pháo, Bình phong mã: h2e2 h9g7 h0g2 i9h9 i0h0 b9c7 g3g4 c6c5 b0a2 a6a5 b2b6
+Pháo đầu Pháo tuần hà, Bình phong mã: h2e2 h9g7 h0g2 i9h9 i0h0 b9c7 b2b4
+Ngũ lục pháo, Phản cung mã: h2e2 b9c7 h0g2 h7f7 i0h0 h9g7 b2d2
+Ngũ thất pháo, Phản cung mã: h2e2 b9c7 h0g2 h7f7 i0h0 h9g7 b2c2
+Ngũ bát pháo, Phản cung mã: h2e2 b9c7 h0g2 h7f7 i0h0 h9g7 b2b6
+Thuận pháo, hoãn ra Xe: h2e2 h7e7 h0g2 h9g7 i0h0 g6g5
+Pháo đầu, Phi tượng: h2e2 c9e7
+Phi tượng, Phi tượng: g0e2 g9e7
+Phi tượng, Phi tượng: g0e2 c9e7
+Khởi mã, Trung pháo: h0g2 b7e7
+Khởi mã, Trung pháo: h0g2 h7e7
+Khởi mã, Sĩ giác pháo: h0g2 b7d7
+Khởi mã, Khởi mã: h0g2 h9g7
+Khởi mã, Khởi mã: h0g2 b9c7
+Tiên nhân chỉ lộ, Quá cung pháo: c3c4 h7d7
+Tiên nhân chỉ lộ, Quá cung pháo: c3c4 b7f7
+Tiên nhân chỉ lộ, Sĩ giác pháo: c3c4 b7d7
+Tiên nhân chỉ lộ, Sĩ giác pháo: c3c4 h7f7
+Tiên nhân chỉ lộ, Kim câu pháo: c3c4 h7c7
+Tiên nhân chỉ lộ, Khởi mã: c3c4 b9c7
+Tiên nhân chỉ lộ, Biên mã: c3c4 b9a7
+Đối binh cuộc, Khởi mã: c3c4 g6g5 b0c2
+Đối binh cuộc chuyển Binh để pháo: c3c4 g6g5 h2g2
+Đối binh cuộc chuyển Trung pháo: c3c4 g6g5 h2e2
+Đối binh cuộc chuyển Trung pháo: c3c4 g6g5 b2e2
+Đối binh cuộc chuyển Phi tượng: c3c4 g6g5 g0e2
+Đối binh cuộc chuyển Phi tượng: c3c4 g6g5 c0e2
+Quá cung pháo, tiến Tốt 7: h2d2 g6g5
+Quá cung pháo, Phi tượng: h2d2 g9e7
+Quá cung pháo, Khởi mã: h2d2 b9c7
+Sĩ giác pháo, Khởi mã: h2f2 h9g7
+Sĩ giác pháo, Khởi mã: h2f2 b9c7
+Sĩ giác pháo, tiến Tốt 7: h2f2 g6g5
+Kim câu pháo, Trung pháo: h2c2 h7e7
+Kim câu pháo, Khởi mã: h2c2 h9g7
+Biên mã cuộc: h0i2
+Biên pháo cuộc: h2i2

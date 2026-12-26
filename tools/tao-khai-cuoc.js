@@ -38,9 +38,10 @@ const order=[];
   let busy=0; const E=Array.from({length:PAR},engine); await Promise.all(E.map(e=>e.ok));
   for(deep of [false,true]){pend=new Map(); used=new Set(); const a=at([]); pend.set(a.k,{k:a.k,side:a.side,ms:[],p:1,main:true});
   await Promise.all(E.map(async e=>{while(deep?all.size<DEEPN:used.size<N){const x=take(); if(!x){if(!busy)break; await new Promise(r=>setTimeout(r,50)); continue;}
-    if(!db[x.k]){busy++; const m={}, put=l=>{for(const [u,s] of l){const c=canon(x.side,u); if(m[c]==null||s>m[c])m[c]=s;}};
-      put(await e.go(x.ms,x.side===2?PV*2:PV,x.side===2?MS*2:MS)); const miss=[...(trunk[x.k]||[])].filter(u=>m[u]==null).map(u=>x.side===1?mir(u):u);
-      for(const u of miss)put(await e.go(x.ms,1,Math.ceil(MS/3),[u]));
+    const old=db[x.k], m=old?old.m:{}, miss=()=>[...(trunk[x.k]||[])].filter(u=>m[u]==null);
+    if(!old||miss().length){busy++; const put=l=>{for(const [u,s] of l){const c=canon(x.side,u); if(m[c]==null||s>m[c])m[c]=s;}};
+      if(!old)put(await e.go(x.ms,x.side===2?PV*2:PV,x.side===2?MS*2:MS));
+      for(const u of miss())put(await e.go(x.ms,1,Math.ceil(MS/3),[x.side===1?mir(u):u]));
       db[x.k]={n:x.ms.length,m}; busy--; if(++done%200===0){fs.writeFileSync(file,JSON.stringify(db)); console.log(`${all.size} thế, sâu ${x.ms.length}, ${Math.round((Date.now()-t0)/1000)} giây`);}}
     spread(x.k,x.ms,x.side,x.p); if(!all.has(x.k)){all.add(x.k); order.push(x);}}}));
   console.log(`${deep?'Lượt sâu':'Lượt rộng'} xong: ${all.size} thế, hỏi engine ${done}, ${Math.round((Date.now()-t0)/1000)} giây`);}
