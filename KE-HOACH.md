@@ -94,4 +94,4 @@ Xong khi: cài được bằng file Setup, máy trả nước, đóng app không
 
 ## Để sau
 
-- [x] Pikafish cho cờ úp: làm trong repo `co-tuong-up`, nhánh `claude/modest-euler-cb6827`, đã đổi repo đó sang GPL v3. Đợi anh Quyên duyệt lên `main`.
+- [x] Pikafish cho cờ úp: làm trong repo `co-tuong-up`, nhánh `claude/modest-euler-cb6827`, đã đổi repo đó sang GPL v3. Đã lên `main`, bản 1.0.19.
