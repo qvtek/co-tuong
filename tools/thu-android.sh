@@ -2,7 +2,7 @@
 # Cài APK lên máy ảo, bật chế độ máy bay, đi một nước rồi coi engine có trả nước không.
 # Ảnh chụp và log nằm trong thu/.
 set -euo pipefail
-P=top.qvtek.cotuong
+P=top.qvtek.chess
 mkdir -p thu
 # trên máy ảo x86, tiến trình arm64 mang tên của lớp dịch
 engine_ps() { adb shell ps -A -o PID,PPID,NAME,ARGS | tr -d '\r' | grep -E 'pikafish|program_runner'; }

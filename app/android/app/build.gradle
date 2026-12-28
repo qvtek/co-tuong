@@ -25,12 +25,12 @@ def nnueSha = rootProject.file('../../engine/VERSION').readLines().find { it.sta
 def ks = rootProject.file('release.keystore')
 
 android {
-    namespace 'top.qvtek.cotuong'
+    namespace 'top.qvtek.chess'
     compileSdk 34
     buildFeatures { buildConfig true }
 
     defaultConfig {
-        applicationId 'top.qvtek.cotuong'
+        applicationId 'top.qvtek.chess'
         minSdk 29
         targetSdk 34
         versionCode((System.getenv('VERSION_CODE') ?: '1') as int)

@@ -1,4 +1,4 @@
-package top.qvtek.cotuong;
+package top.qvtek.chess;
 
 import android.content.Context;
 import android.util.Log;

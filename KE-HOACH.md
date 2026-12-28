@@ -22,7 +22,7 @@ Có code nhưng chưa thử: đuổi mãi, chiếu mãi, sắp quân, dán FEN, 
 | Windows | Tauri 2 như cờ úp | Nhẹ, dùng lại được workflow cũ |
 | Android | WebView + Java như cờ úp | Dùng lại được code cũ |
 | Android hỗ trợ | arm64, Android 10 trở lên | Makefile của Pikafish mặc định API 29. Điện thoại 32-bit bỏ qua |
-| Mã app | `top.qvtek.cotuong` | Cài song song với cờ úp |
+| Mã app | Android `top.qvtek.chess` (anh Quyên đổi ngày 28/12/2026, trước là `top.qvtek.cotuong`), Windows `top.qvtek.cotuong` | Cài song song với cờ úp |
 
 ## Bước 1. Engine cho Android
 

@@ -1,4 +1,4 @@
-package top.qvtek.cotuong;
+package top.qvtek.chess;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
