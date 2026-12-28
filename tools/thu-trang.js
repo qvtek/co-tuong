@@ -44,8 +44,15 @@ const ok=(name,c,x)=>{if(!c)bad++; console.log(c?'ĐẬU':'RỚT',name,x===undef
  
   const img=path.join(os.tmpdir(),'ban-co-thu.png'); await p.locator('#board').screenshot({path:img});
   await fen('4k4/9/9/9/9/9/9/9/4R4/4K4 b'); await p.setInputFiles('#scanFile',img); await p.waitForSelector('#scan:not([hidden])'); await p.waitForTimeout(300);
-  await p.click('#scanOk'); await p.waitForTimeout(300); const note=await txt('#toast'); await p.click('#suDone'); await p.waitForTimeout(200);
+  await p.click('#scanOk'); await p.waitForSelector('#scan',{state:'hidden'}); await p.waitForTimeout(300); const note=await txt('#toast'); await p.click('#suDone'); await p.waitForTimeout(200);
   ok('quét bàn cờ từ ảnh',(await game()).base.split(' ')[0]===F.split(' ')[0],note+' '+(await game()).base.split(' ')[0]);
+
+  // bàn nằm ngang, chụp hơi xéo: kéo bằng CSS rồi chụp lại
+  await fen(F); await p.waitForTimeout(3000); await p.addStyleTag({content:'#board.xeo{transform:perspective(900px) rotateX(18deg) rotate(90deg) scale(.6)}'});
+  await p.evaluate(()=>document.querySelector('#board').classList.add('xeo')); const box=await p.locator('#board').boundingBox(), img2=path.join(os.tmpdir(),'ban-co-ngang.png');
+  await p.screenshot({path:img2,clip:{x:Math.max(0,box.x-10),y:Math.max(0,box.y-10),width:box.width+20,height:box.height+20}}); await p.evaluate(()=>document.querySelector('#board').classList.remove('xeo'));
+  await fen('4k4/9/9/9/9/9/9/9/4R4/4K4 b'); await p.setInputFiles('#scanFile',img2); await p.waitForSelector('#scan:not([hidden])'); await p.click('#scanOk'); await p.waitForSelector('#scan',{state:'hidden'});
+  await p.waitForTimeout(300); await p.click('#suDone'); await p.waitForTimeout(200); ok('quét bàn nằm ngang, chụp xéo',(await game()).base.split(' ')[0]===F.split(' ')[0],(await game()).base.split(' ')[0]);
 
   // engine chết giữa lúc nghĩ
   await p.click('#tbMenu'); await p.selectOption('#level','4'); await p.selectOption('#bookSel','0'); await p.click('#drawerClose'); await menu('#mNew'); await ai('b');

@@ -91,6 +91,7 @@ Xong khi: cài được bằng file Setup, máy trả nước, đóng app không
 - [x] Chỉ nước đi dở sau ván, bấm vào là thấy mũi tên nước đã đi và nước nên đi.
 - [x] Chấp quân, máy chấp hoặc bạn chấp.
 - [x] Nhập biên bản: kiểu của app, viết chữ, chữ Hán, WXF, uci.
+- [x] Quét ảnh chụp bàn thật: bàn nằm ngang, chụp xéo, lưới tự hút vào đường kẻ, quân xoay đủ hướng (28/12/2026).
 
 ## Để sau
 
