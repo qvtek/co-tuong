@@ -59,7 +59,7 @@ body{color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5}
 .prow.active.r{box-shadow:inset 4px 0 0 var(--red)} .prow.active.b{box-shadow:inset 4px 0 0 var(--ink)}
 .pdot{width:12px;height:12px;border-radius:50%;flex:none}
 .prow.r .pdot{background:var(--red)} .prow.b .pdot{background:var(--blk);box-shadow:0 0 0 1.5px var(--muted)}
-.prow.active .pdot{animation:pulse 1.4s ease-in-out infinite}
+.prow.active .pdot{animation:pulse 1.4s ease-in-out 2} /* not for ever: it would redraw the screen all game long */
 @keyframes pulse{50%{transform:scale(1.35);opacity:.55}}
 .pname{font-weight:700;font-size:14px;white-space:nowrap}
 .prow:not(.active) .pname{color:var(--muted);font-weight:600}
@@ -705,7 +705,7 @@ const LEVELS={ // go: UCI limits; pv: how many moves to compare; noise: how far 
   4:{time:5000,pv:4,noise:30},5:{time:15000}};
 const OPEN_PLY=8, OPEN_CP=10; // first moves: pick at random among moves almost as good as the best
 const ENG={ok:false,cur:null,next:null,fails:0,name:'',err:''};
-const nThreads=()=>{const c=Math.max(1,NATIVE?+NATIVE.threads()||1:1); return cfg.threads?Math.min(cfg.threads,c):Math.max(1,NATIVE&&NATIVE.app==='android'?Math.ceil(c/2):c-1);};
+const nThreads=()=>{const c=Math.max(1,NATIVE?+NATIVE.threads()||1:1); return cfg.threads?Math.min(cfg.threads,c):Math.max(1,NATIVE&&NATIVE.app==='android'?Math.min(2,Math.ceil(c/2)):c-1);}; // a phone gets hot with more
 const send=s=>NATIVE.send(s);
 function engStart(){
   if(!NATIVE){ENG.err='Mở bằng app thì mới có máy đánh.';return;}
@@ -715,7 +715,7 @@ function engRun(job){ // one search at a time: a new one stops the old one first
   if(ENG.err&&job.fail){job.fail();return;}
   if(ENG.cur){if(!ENG.cur.dead){ENG.cur.dead=true; send('stop');} ENG.next=job; return;}
   if(!ENG.ok){ENG.next=job;return;}
-  ENG.cur=job; job.lines=[]; job.depth=0; job.nps=0;
+  ENG.cur=job; job.lines=[]; job.depth=0; job.nps=0; job.t0=Date.now(); job.same=0; job.last=null; job.halt=false;
   send('setoption name MultiPV value '+(job.pv||1)); send(`position fen ${job.base}${job.mv.length?' moves '+job.mv.join(' '):''}`); send('go '+job.go);
 }
 function engCancel(kind){
@@ -727,12 +727,19 @@ function engNewGame(){if(NATIVE&&ENG.ok&&!ENG.cur)send('ucinewgame');}
 function onLine(s){
   if(s.startsWith('info ')){const j=ENG.cur; if(!j||j.dead)return; const m=/ depth (\d+)(?: seldepth \d+)?(?: multipv (\d+))? score (cp|mate) (-?\d+)( lowerbound| upperbound)?.*? nps (\d+).*? pv (.+)$/.exec(s); if(!m||m[5])return;
     const pv=m[7].trim().split(' ').map(fromUci); if(pv[0]<0)return;
-    const k=+(m[2]||1); j.lines[k-1]={cp:m[3]==='cp'?+m[4]:null,mate:m[3]==='mate'?+m[4]:null,pv}; j.depth=+m[1]; j.nps=+m[6]; j.dirty=true; return;}
+    const k=+(m[2]||1); j.lines[k-1]={cp:m[3]==='cp'?+m[4]:null,mate:m[3]==='mate'?+m[4]:null,pv}; j.depth=+m[1]; j.nps=+m[6]; j.dirty=true; if(k===1&&j.max)settled(j); return;}
   if(s.startsWith('bestmove')){const j=ENG.cur; ENG.cur=null; ENG.fails=0;
     if(j&&!j.dead){if(j.info)j.info(j); j.done(fromUci(s.split(' ')[1]||''),j);} engPump(); return;}
   if(s==='readyok'){ENG.ok=true; engPump(); return;}
   if(s.startsWith('id name '))ENG.name=s.slice(8);
   else if(/ERROR/.test(s))console.error(s);
+}
+// The computer's own move: once the same move has stayed best for several depths and its score has not dropped, more
+// time hardly ever changes it. Stopping there keeps a phone cool; hard positions still get the whole time.
+function settled(j){
+  const l=j.lines[0], v=scoreVal(l), L=j.last, t=(Date.now()-j.t0)/j.max; if(L&&L.d===j.depth)return;
+  j.same=L&&L.m===l.pv[0]&&v>L.v-25?j.same+1:0; j.last={m:l.pv[0],v,d:j.depth};
+  if(!j.halt&&j.depth>=12&&(j.same>=6&&t>.25||j.same>=3&&t>.55)){j.halt=true; send('stop');}
 }
 window.__uci=a=>{for(const s of a)onLine(s); const j=ENG.cur; if(j&&!j.dead&&j.dirty){j.dirty=false; if(j.info)j.info(j);}};
 window.__uciExit=()=>{ // engine died: start it again and repeat the search, give up after a few times
@@ -764,7 +771,7 @@ function maybeAI(force){
   const all=legal(G.B,G.turn);
   // the board is redrawn first (thinking is set, so analysis steps aside), then the search starts
   AN.job=null;
-  const job={kind:'play',base:G.base,mv:G.mv.slice(),pv:L.pv||(open?4:1),go:L.go||'movetime '+L.time,info:j=>{if(AN.on&&view==null){AN.job=j; anShow();}},
+  const job={kind:'play',base:G.base,mv:G.mv.slice(),pv:L.pv||(open?4:1),go:L.go||'movetime '+(all.length>1?L.time:200),max:L.go?0:L.time,info:j=>{if(AN.on&&view==null){AN.job=j; anShow();}},
     fail:()=>{thinking=false; render();},
     done:(best,j)=>{const m=pickMove(best,j,L,ply); setTimeout(()=>{if(AI.job!==job||!thinking||G!==S)return; thinking=false; play(all.includes(m)?m:all[0]);},Math.max(0,want-(Date.now()-t0)));}};
   AI.job=job; render(); engRun(job);

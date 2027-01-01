@@ -54,6 +54,10 @@ const ok=(name,c,x)=>{if(!c)bad++; console.log(c?'ĐẬU':'RỚT',name,x===undef
   await fen('4k4/9/9/9/9/9/9/9/4R4/4K4 b'); await p.setInputFiles('#scanFile',img2); await p.waitForSelector('#scan:not([hidden])'); await p.click('#scanOk'); await p.waitForSelector('#scan',{state:'hidden'});
   await p.waitForTimeout(300); await p.click('#suDone'); await p.waitForTimeout(200); ok('quét bàn nằm ngang, chụp xéo',(await game()).base.split(' ')[0]===F.split(' ')[0],(await game()).base.split(' ')[0]);
 
+  // nước đã rõ thì máy đi luôn, không nghĩ cho hết giờ (đỡ nóng máy)
+  await ai('none'); await p.click('#tbMenu'); await p.selectOption('#level','5'); await p.click('#drawerClose'); await fen('3k5/9/9/9/4r4/9/9/9/4R4/5K3 w'); await p.waitForTimeout(500);
+  const tn=Date.now(); await p.click('#tbHint'); ok('nước rõ ràng thì máy đi sớm',await wait(()=>JSON.parse(localStorage.getItem('ct-game')).mv.length>=1)&&Date.now()-tn<14000,(await game()).mv[0]+' '+(Date.now()-tn)+' ms');
+
   // engine chết giữa lúc nghĩ
   await p.click('#tbMenu'); await p.selectOption('#level','4'); await p.selectOption('#bookSel','0'); await p.click('#drawerClose'); await menu('#mNew'); await ai('b');
   const s0=starts; await move('h2e2'); await wait(()=>document.querySelector('#turnChip').textContent.includes('Máy đang nghĩ')); await p.waitForTimeout(300); e.kill('SIGKILL');
